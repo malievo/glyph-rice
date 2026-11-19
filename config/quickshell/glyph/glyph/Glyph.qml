@@ -14,10 +14,14 @@ import qs.components
 Scope {
     id: root
 
-    // вспышка и остров — под баром, если он сверху и есть на экране в фокусе (там они и встают)
+// вспышка и остров — под баром, если он сверху и есть на экране в фокусе (там они и встают)
     readonly property var monitor: Hyprland.focusedMonitor
     readonly property var noteScreen: Quickshell.screens.find(s => s.name === monitor?.name) ?? null
+    // autohide: скрытый бар не оставляет пустоты, поэтому OSD держится у края, а не под ним
     readonly property bool underBar: Theme.state.barAt === "top" && Theme.scr(monitor?.name, "bar")
+        && (Sys.barVisible[monitor?.name] ?? true)
+    property real pad: underBar ? Math.ceil(Theme.barSpan * Theme.s) : 0
+    Behavior on pad { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
     readonly property bool popupsAllowed: {
         if (Theme.state.notifyFullscreen) return true;
         const active = monitor?.activeWorkspace;
@@ -143,7 +147,7 @@ Scope {
         shown: root.popupsAllowed && !!root.note && Theme.state.edges
         screen: root.noteScreen
         anchors.top: true
-        margins.top: root.underBar ? Math.ceil(Theme.barSpan * Theme.s) : 0
+        margins.top: root.pad
         implicitWidth: Math.ceil(640 * Theme.s)
         implicitHeight: Math.ceil(30 * Theme.s)
         Seg {
@@ -174,7 +178,7 @@ Scope {
         visible: root.popupsAllowed && stack.count > 0
         screen: root.noteScreen
         anchors.top: true
-        margins.top: root.underBar ? Math.ceil(Theme.barSpan * Theme.s) : 0
+        margins.top: root.pad
         implicitWidth: Math.ceil(600 * Theme.s)
         implicitHeight: Math.ceil((24 + root.most * 132) * Theme.s)
         exclusionMode: ExclusionMode.Ignore
