@@ -196,6 +196,7 @@ Singleton {
             property int unread: 0    // для лока
             // ---- то, что крутят настройки (prefs) ----
             property var widgets: ["weather", "calendar", "cpu", "player", "buds", "system"] // бенто дома по порядку, см. kinds
+            property bool deskHide: true   // окно на столе — дом плавно уходит целиком (и из полей по бокам), обои остаются
             property bool clock24: true
             property var weatherPlace: null // { label, lat, lon }; null — автоматическое место
             property bool blink: true      // двоеточие часов мигает

@@ -22,6 +22,34 @@ PanelWindow {
     // дом виден, когда пуст воркспейс своего экрана, а не того, где фокус: работаешь на втором — дом первого живой
     function idle(s) { return (Hyprland.monitorFor(s)?.activeWorkspace?.toplevels.values.length ?? 0) === 0; }
     readonly property bool home: visible && idle(screen)
+    // но в scrolling одно окно оставляет поля по бокам, и дом оттуда мешает: открылось окно — весь дом плавно гаснет
+    // (обои и шар остаются, они в Back), закрылось последнее — возвращается. Возврат с задержкой: смена окон и
+    // переоткрытие не мигают виджетами. Спец-стол живёт поверх основного — считаем и его окна
+    property string specialWs: ""
+    readonly property bool specialBusy: root.specialWs !== ""
+        && Hyprland.toplevels.values.some(t => t.workspace?.name === "special:" + root.specialWs)
+    readonly property bool deskFree: idle(screen) && !specialBusy
+    readonly property bool deskWant: !Theme.state.deskHide || deskFree
+    property bool deskHere: deskWant
+    onDeskWantChanged: {
+        if (root.deskWant) settle.restart();
+        else { settle.stop(); root.deskHere = false; }
+    }
+    Timer { id: settle; interval: 180; onTriggered: root.deskHere = root.deskWant }
+    Connections {
+        target: Hyprland
+        function onRawEvent(e) {
+            if (e.name !== "activespecial") return;
+            const p = (e.data ?? "").split(",");
+            if (p[1] !== root.screen?.name) return;
+            root.specialWs = (p[0] ?? "").replace(/^special:/, "").trim();
+        }
+    }
+    // шелл поднялся при открытом спец-столе: событие уже прошло
+    Component.onCompleted: {
+        const n = (Hyprland.monitorFor(screen)?.lastIpcObject?.specialWorkspace?.name ?? "").replace(/^special:/, "");
+        if (n) root.specialWs = n;
+    }
     // значения — общие для всех домов (по экранам, где дом есть и виден): иначе Binding'и соседних домов перетирали бы друг
     // друга. Не в делегате: уничтоженный Binding значение не возвращает — убрал виджет, а cava работала бы вечно.
     // ponytail: cava — если стоит в списке, даже не влезшей в 3 × 3
@@ -53,6 +81,10 @@ PanelWindow {
 
     Stage {
         id: stage
+        // окно на столе — гаснет весь дом: время, дата, приветствие, бенто. Погас — не ловит колесо и клики
+        opacity: root.deskHere ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+        enabled: root.deskHere
         // раскладка под бар слева; бар сверху или снят с экрана — на его полширины влево, по центру
         x: Theme.state.barAt === "top" || !Theme.scr(root.screen?.name, "bar") ? -(Theme.barSpan / 2) * Theme.s : 0
 
