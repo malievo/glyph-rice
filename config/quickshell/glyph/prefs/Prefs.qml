@@ -1141,8 +1141,9 @@ PanelWindow {
                 ["Bar on this screen", screenBar, "панель на экране"],
                 ["Home on this screen", screenHome, "виджеты на экране"],
                 Object.keys(Rules.store.outs).length > 0 && ["Hypr config", resetOuts, "reset display сброс"],
-                ["Night light", nightLight, "blue light ночной свет"],
-                ["Warmth", warmth, "color temperature kelvin теплота цветовая температура"],
+                // ночник живёт в advanced DISPLAY (auto/on/off): поиск открывает ту страницу
+                ["Night light", () => { root.sel = root.sections.indexOf("DISPLAY"); root.deep = true; }, "blue light ночной свет"],
+                ["Warmth", () => { root.sel = root.sections.indexOf("DISPLAY"); root.deep = true; }, "color temperature kelvin теплота цветовая температура"],
                 disp.backlightAvailable && ["Brightness", () => disp.focusBacklight(brightness), "backlight яркость подсветка"],
                 disp.backlightAvailable && ["Brightness step", () => disp.focusBacklight(brightnessStep), "шаг яркости"]
             ]
