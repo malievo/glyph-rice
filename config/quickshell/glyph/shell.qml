@@ -13,6 +13,7 @@ import "glyph"
 import "home"
 import "launcher"
 import "note"
+import "overview"
 import "power"
 import "prefs"
 import "quick"
@@ -46,6 +47,7 @@ ShellRoot {
     Shot { id: shot }
     Happ { id: happ }
     Walls { id: walls }
+    Overview { id: overview }
 
     // панель, открытая кликом из бара, держит бар на экране; клавиатурные (Super+A/P/Space) — нет.
     // Флаг снимается, когда все панели закрылись
@@ -182,6 +184,7 @@ ShellRoot {
     Shortcut { name: "note"; description: "quick note"; onPressed: note.toggle() }
     Shortcut { name: "charms"; description: "emoji, kaomoji, symbols"; onPressed: charms.toggle() }
     Shortcut { name: "wall"; description: "wallpapers"; onPressed: walls.toggle() }
+    Shortcut { name: "overview"; description: "workspace overview (Super+Tab)"; onPressed: overview.toggle() }
     Shortcut { name: "game"; description: "game mode"; onPressed: Rules.store.game = !Rules.store.game }
 
     component Shortcut: GlobalShortcut { appid: "shell" }
