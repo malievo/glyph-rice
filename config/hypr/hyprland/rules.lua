@@ -32,6 +32,9 @@ hl.window_rule({ match = { class = "PandoraLauncher", title = "Minecraft Game Ou
 
 hl.window_rule({ match = { tag = "float" }, float = true })
 
+-- Qoder (Electron) при открытии просит плавающий размер — принудительно тайлим в scrolling
+hl.window_rule({ match = { class = "qoder" }, tile = true })
+
 -- Opaque Apps (Image Viewers, Creative Software, Games) as they prefer native transparency as required
 -- kitty управляет своей прозрачностью сам (background_opacity в kitty.conf + Theme.apply)
 hl.window_rule({
