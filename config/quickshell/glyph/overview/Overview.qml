@@ -16,8 +16,12 @@ PanelWindow {
     readonly property int n: 10
 
     property bool open: false
+    // действие по окну/плитке: слой убираем сразу, а фокус/стол переключаем уже после
+    // снятия — иначе Hyprland возвращает фокус на прежнее окно и стол откатывается
+    property bool dismissed: false
     function toggle() { open ? close() : show(); }
     function show() {
+        dismissed = false;
         Hyprland.refreshToplevels();
         Hyprland.refreshMonitors();
         sel = Math.max(0, Math.min(n - 1, (Hyprland.focusedWorkspace?.id ?? 1) - 1 - base));
@@ -25,6 +29,13 @@ PanelWindow {
     }
     function close() { open = false; }
     onOpenChanged: if (root.open) Qt.callLater(stage.forceActiveFocus)
+    Timer {
+        id: act
+        interval: 150
+        property var fn: null
+        onTriggered: { const f = fn; fn = null; if (f) f(); }
+    }
+    function dismissAnd(fn) { root.open = false; root.dismissed = true; act.fn = fn; act.restart(); }
 
     // the window appears a moment before it moves: its first frame (creating the surface) is the slow one, so it lands
     // while nothing is moving yet
@@ -33,7 +44,7 @@ PanelWindow {
     Connections { target: root; function onVisibleChanged() { if (!root.visible) root.mapped = false; } }
     property real t: open && mapped ? 1 : 0
     Behavior on t { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
-    visible: t > 0 || open
+    visible: !root.dismissed && (root.t > 0 || root.open)
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
     anchors { left: true; right: true; top: true; bottom: true }
     exclusionMode: ExclusionMode.Ignore
@@ -46,8 +57,8 @@ PanelWindow {
     readonly property int base: Math.floor(((Hyprland.focusedWorkspace?.id ?? 1) - 1) / 10) * 10
     property int sel: 0
     function go(id) {
-        Hyprland.dispatch(`hl.dsp.focus({ workspace = ${id} })`);
-        close();
+        const ws = id;
+        root.dismissAnd(function() { Hyprland.dispatch(`hl.dsp.focus({ workspace = ${ws} })`); });
     }
     // the window address for hl: with 0x (in Quickshell it sometimes comes without)
     function addr(w) { const a = String(w.address); return `address:${a.startsWith("0x") ? a : "0x" + a}`; }
@@ -197,7 +208,7 @@ PanelWindow {
                     border { width: stage.drop === stile.i ? 2 : 1; color: stage.drop === stile.i ? Theme.grey : Theme.s2 }
                 }
                 Lb { y: parent.height + 8; text: `${stile.modelData} · ${stile.count ? stile.count + " open" : "empty"}`; px: 10 }
-                TapHandler { onTapped: { Hyprland.dispatch(`hl.dsp.workspace.toggle_special("${stile.modelData}")`); root.close(); } }
+                TapHandler { onTapped: { const name = stile.modelData; root.dismissAnd(function() { Hyprland.dispatch(`hl.dsp.workspace.toggle_special("${name}")`); }); } }
                 HoverHandler { cursorShape: Qt.PointingHandCursor }
             }
         }
@@ -293,8 +304,12 @@ PanelWindow {
                 }
                 TapHandler {
                     onTapped: {
-                        Hyprland.dispatch(`hl.dsp.focus({ window = "${root.addr(win.modelData)}" })`);
-                        root.close();
+                        const a = root.addr(win.modelData);
+                        const ws = win.modelData.workspace?.id ?? 0;
+                        root.dismissAnd(function() {
+                            if (ws > 0) Hyprland.dispatch(`hl.dsp.focus({ workspace = ${ws}, window = "${a}" })`);
+                            else Hyprland.dispatch(`hl.dsp.focus({ window = "${a}" })`);
+                        });
                     }
                 }
                 TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: Hyprland.dispatch(`hl.dsp.window.close({ window = "${root.addr(win.modelData)}" })`) }
