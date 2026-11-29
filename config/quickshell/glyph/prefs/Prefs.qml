@@ -631,9 +631,10 @@ PanelWindow {
                 ["Bar layout", col, "tray items раскладка трей"],
                 ["Bar position", edges, "top left edge край положение"],
                 ["Window title", windowTitle, "заголовок окна"],
+                ["Bar thickness", () => { root.sel = root.sections.indexOf("BAR"); root.deep = true; }, "size edge gap толщина толщину зазор геометрия"],
                 ...barTray.searchItems
             ]
-            caption: `bar · ${Theme.state.bar.length} of ${Theme.bars.length} in the tray · ${onTop ? "top" : "left"} edge · ${Theme.state.barSizeMode}`
+            caption: `bar · ${Theme.state.bar.length} of ${Theme.bars.length} in the tray · ${onTop ? "top" : "left"} edge`
             readonly property bool onTop: Theme.state.barAt === "top"
             readonly property real step: onTop ? 104 : 68 // слот вдоль бара
             property int cur: 0
@@ -782,13 +783,6 @@ PanelWindow {
                     }
                     Item { width: 1; height: 12 }
                     Toggle { id: windowTitle; width: 200; text: "window title"; on: Theme.state.barTitle; onFlip: Theme.state.barTitle = !Theme.state.barTitle }
-                    Pick { label: "size"; opts: ["theme", "fit", "px"]; cur: ["theme", "fit", "px"].indexOf(Theme.state.barSizeMode); onPicked: i => Theme.state.barSizeMode = ["theme", "fit", "px"][i] }
-                    Row {
-                        spacing: 40
-                        // px — толщина в логических пикселях, одинаковая на любом экране; 48 — минимум, где контент влезает
-                        Dial { label: "thickness · px"; from: 48; to: 96; value: Theme.state.barSizePx; onMoved: v => Theme.state.barSizePx = v }
-                        Dial { label: "edge gap · px"; from: 0; to: 24; value: Theme.state.barGapPx; onMoved: v => Theme.state.barGapPx = v }
-                    }
                     Lb { topPadding: 6; text: bar.onTop ? "left of the clock" : "above the clock"; px: 10 }
                 }
             }

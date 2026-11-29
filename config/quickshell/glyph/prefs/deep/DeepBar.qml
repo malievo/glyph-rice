@@ -25,7 +25,7 @@ DeepPage {
             border { width: 1; color: Theme.s2 }
 
             Rectangle {
-                readonly property real u: 560 / 1920
+                readonly property real u: 560 / (1920 * Theme.s) // экран в логических px → превью
                 readonly property bool onTop: Theme.state.barAt === "top"
                 readonly property real t: Math.max(4, Theme.barThick * u)
                 readonly property real g: Math.max(1, Theme.barGap * u)
@@ -60,11 +60,18 @@ DeepPage {
 
     Row {
         spacing: 56
-        // px — толщина в логических пикселях, одинаковая на любом экране; 48 — минимум, где контент влезает
-        Dial { label: "thickness · px"; from: 48; to: 96; value: Theme.state.barSizePx; onMoved: v => Theme.state.barSizePx = v }
+        // px — толщина в логических пикселях, одинаковая на любом экране; 48 — минимум, где контент влезает.
+        // Тянуть толщину в theme/fit бессмысленно — но ползунок сам переключает size на px, чтобы это было видно
+        Dial {
+            label: "thickness · px"
+            from: 48; to: 96
+            value: Theme.state.barSizePx
+            opacity: Theme.state.barSizeMode === "px" ? 1 : 0.45
+            onMoved: v => { Theme.state.barSizePx = v; Theme.state.barSizeMode = "px"; }
+        }
         Dial { label: "edge gap · px"; from: 0; to: 24; value: Theme.state.barGapPx; onMoved: v => Theme.state.barGapPx = v }
     }
-    Lb { topPadding: 18; text: "thickness works with size = px · gap is always px"; px: 10 }
+    Lb { topPadding: 18; text: `now · ${Theme.barThick} px thick, ${Theme.barGap} px gap · drag thickness — size becomes px`; px: 10 }
 
     DeepGroup { text: "auto-hide" }
 
