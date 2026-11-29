@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.SystemTray
 import Quickshell.Wayland
@@ -25,6 +26,19 @@ PanelWindow {
     // иконка темы или путь из .desktop; нет её (или файла) — общий значок приложения, а не пустой круг
     function icon(name) { return Quickshell.iconPath(name || "application-x-executable", "application-x-executable"); }
 
+    // запуск через Hyprland: exec-диспетчер метит процесс токеном текущего стола, поэтому окно
+    // (и дочерние окна при misc:initial_workspace_tracking = 2) откроется на столе запуска, даже если ушли
+    function shq(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
+    function launchApp(entry) {
+        const cmd = entry.command;
+        if (!cmd || !cmd.length) return entry.execute();
+        const parts = [];
+        for (let i = 0; i < cmd.length; i++) parts.push(shq(cmd[i]));
+        let line = parts.join(" ");
+        if (entry.workingDirectory) line = "cd " + shq(entry.workingDirectory) + " && " + line;
+        Hyprland.dispatch(`hl.dsp.exec_cmd(${JSON.stringify(line)})`);
+    }
+
     // на старте DesktopEntries добавляет записи по одной (~160 valuesChanged): биндинг пересобирал бы сетку на каждую —
     // секунды фриза. Собираем раз, когда список затих
     property var apps: []
@@ -34,7 +48,7 @@ PanelWindow {
         running: true
         onTriggered: root.apps = DesktopEntries.applications.values.filter(e => !e.noDisplay).map(e => ({
             id: e.id, name: e.name, src: root.icon(e.icon),
-            extra: `${e.id} ${e.genericName} ${(e.keywords ?? []).join(" ")}`.toLowerCase(), run: () => e.execute()
+            extra: `${e.id} ${e.genericName} ${(e.keywords ?? []).join(" ")}`.toLowerCase(), run: () => root.launchApp(e)
         })).sort((a, b) => a.name.localeCompare(b.name))
     }
     Connections {
