@@ -111,6 +111,16 @@ PanelWindow {
     readonly property bool auto: mode !== "always"
     readonly property bool full: mon?.activeWorkspace?.hasFullscreen ?? false
     readonly property var wins: Hyprland.toplevels.values.filter(t => t.workspace?.id === root.active)
+    // у только что открытых окон lastIpcObject (class) приходит не сразу — перезапрашиваем,
+    // иначе иконки на столах не видят новых окон (как WorkspaceStrip в Nought)
+    Timer { id: wsRefresh; interval: 80; triggeredOnStart: true; onTriggered: Hyprland.refreshToplevels() }
+    Connections {
+        target: Hyprland
+        function onRawEvent(e) {
+            const n = e.name;
+            if (n === "openwindow" || n === "closewindow" || n === "movewindow" || n === "movewindowv2") wsRefresh.restart();
+        }
+    }
     readonly property var tiles: root.wins.filter(t => !(t.lastIpcObject?.floating ?? false))
     // firefox и игры — колонка 1.0 в ленте, а не maximized: полноширинное окно считаем заполнением.
     // У окон, открытых до старта шелла, lastIpcObject без size — ширину берём из свежего hyprctl clients
@@ -225,6 +235,27 @@ PanelWindow {
     }
     Timer { running: root.peeking && root.shown; interval: 120; repeat: true; triggeredOnStart: true; onTriggered: if (!cur.running) cur.running = true }
 
+    // класс окна → иконка приложения из .desktop: iconPath по классу не находит
+    // vs code (com.microsoft.VSCode), telegram и т.п. — там другая иконка темы
+    function appIcon(cls) {
+        let e = DesktopEntries.byId(cls) ?? DesktopEntries.byId(cls + ".desktop");
+        if (!e) {
+            const k = cls.toLowerCase();
+            e = DesktopEntries.applications.values.find(a =>
+                a.id.toLowerCase().replace(/\.desktop$/, "") === k || a.name.toLowerCase() === k);
+        }
+        return Quickshell.iconPath(e?.icon || cls, "application-x-executable");
+    }
+    // окна стола по одному: две консоли — две иконки, а не одна (Theme.state.barWsApps)
+    function wsWins(n) {
+        const out = [];
+        for (const t of Hyprland.toplevels.values) {
+            if ((t.workspace?.id ?? -1) !== n) continue;
+            // у части окон lastIpcObject пустой — показываем хотя бы общую иконку
+            out.push(t.lastIpcObject?.class || t.lastIpcObject?.initialClass || "application-x-executable");
+        }
+        return out;
+    }
     // hyprland 0.56 с lua: dispatch принимает lua-выражение
     // сначала монитор этого бара: иначе стол откроется на том мониторе, где сейчас фокус (главный)
     function go(ws) {
@@ -305,19 +336,114 @@ PanelWindow {
                 Repeater {
                     model: root.count
 
-                    Rectangle {
+                    // стол: точка, а с Theme.state.barWsApps — по иконке на каждое окно стола.
+                    // Иконки идут стопкой вдоль бара (сверху — ряд), больше четырёх — «+N»
+                    Item {
+                        id: wsp
                         required property int index
                         readonly property int n: root.base + index + 1
-                        readonly property bool occ: (Hyprland.workspaces.values.find(w => w.id === n)?.toplevels.values.length ?? 0) > 0
                         readonly property bool on: root.active === n
+                        readonly property bool busy: (Hyprland.workspaces.values.find(w => w.id === n)?.toplevels.values.length ?? 0) > 0
+                        readonly property var wins: Theme.state.barWsApps ? root.wsWins(n) : []
+                        readonly property bool occ: wins.length > 0
+                        readonly property int shown: Math.min(4, wins.length)
+                        readonly property int extra: wins.length - shown
+                        readonly property int units: shown + (extra > 0 ? 1 : 0)
                         property real len: on ? 28 : 8
-                        width: root.vert ? 8 : len
-                        height: root.vert ? len : 8
-                        radius: 4
-                        color: on ? Theme.fg : occ ? Theme.grey : Theme.s3
-                        Behavior on len { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
-                        Behavior on color { ColorAnimation { duration: Theme.t } }
-                        MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: root.go(parent.n) }
+                        width: occ ? (root.vert ? 18 : units * 14 + (units - 1) * 2 + 6) : (root.vert ? 8 : len)
+                        height: occ ? (root.vert ? units * 14 + (units - 1) * 2 + 4 : 18) : (root.vert ? len : 8)
+
+                        Behavior on width { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+                        Behavior on height { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+
+                        // точка: пустой стол или настройка выключена
+                        Rectangle {
+                            visible: !wsp.occ
+                            anchors.fill: parent
+                            radius: 4
+                            color: wsp.on ? Theme.fg : wsp.busy ? Theme.grey : Theme.s3
+                            Behavior on color { ColorAnimation { duration: Theme.t } }
+                        }
+                        // занятый стол: наведение — подложка, текущий — обводка
+                        Rectangle {
+                            visible: wsp.occ
+                            anchors.fill: parent
+                            radius: 5
+                            color: Theme.s3
+                            opacity: wspHov.hovered ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: Theme.t } }
+                        }
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: 5
+                            color: "transparent"
+                            border { width: 1.5; color: Theme.fg }
+                            // перешли на стол — обводка загорается, а не щёлкает
+                            opacity: wsp.occ && wsp.on ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: Theme.t } }
+                        }
+                        Column {
+                            visible: wsp.occ && root.vert
+                            anchors.centerIn: parent
+                            spacing: 2
+                            opacity: wsp.occ ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: Theme.t } }
+                            Repeater {
+                                model: wsp.wins.slice(0, wsp.extra > 0 ? 3 : 4)
+                                Image {
+                                    required property string modelData
+                                    width: 14
+                                    height: 14
+                                    sourceSize.width: 28
+                                    sourceSize.height: 28
+                                    source: root.appIcon(modelData)
+                                }
+                            }
+                            Item {
+                                visible: wsp.extra > 0
+                                width: 14
+                                height: 14
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "+" + wsp.extra
+                                    font.family: Theme.mono
+                                    font.pixelSize: 8
+                                    color: Theme.grey
+                                }
+                            }
+                        }
+                        Row {
+                            visible: wsp.occ && !root.vert
+                            anchors.centerIn: parent
+                            spacing: 2
+                            opacity: wsp.occ ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: Theme.t } }
+                            Repeater {
+                                model: wsp.wins.slice(0, wsp.extra > 0 ? 3 : 4)
+                                Image {
+                                    required property string modelData
+                                    width: 14
+                                    height: 14
+                                    sourceSize.width: 28
+                                    sourceSize.height: 28
+                                    source: root.appIcon(modelData)
+                                }
+                            }
+                            Item {
+                                visible: wsp.extra > 0
+                                width: 14
+                                height: 14
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "+" + wsp.extra
+                                    font.family: Theme.mono
+                                    font.pixelSize: 8
+                                    color: Theme.grey
+                                }
+                            }
+                        }
+                        HoverHandler { id: wspHov; cursorShape: Qt.PointingHandCursor }
+                        MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: root.go(wsp.n) }
                     }
                 }
             }

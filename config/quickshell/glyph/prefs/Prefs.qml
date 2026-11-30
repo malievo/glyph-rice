@@ -631,6 +631,7 @@ PanelWindow {
                 ["Bar layout", col, "tray items раскладка трей"],
                 ["Bar position", edges, "top left edge край положение"],
                 ["Window title", windowTitle, "заголовок окна"],
+                ["Workspace icons", wsApps, "иконки приложений рабочие столы"],
                 ["Bar thickness", () => { root.sel = root.sections.indexOf("BAR"); root.deep = true; }, "size edge gap толщина толщину зазор геометрия"],
                 ...barTray.searchItems
             ]
@@ -784,6 +785,9 @@ PanelWindow {
                     Item { width: 1; height: 12 }
                     Toggle { id: windowTitle; width: 200; text: "window title"; on: Theme.state.barTitle; onFlip: Theme.state.barTitle = !Theme.state.barTitle }
                     Lb { topPadding: 6; text: bar.onTop ? "left of the clock" : "above the clock"; px: 10 }
+                    Item { width: 1; height: 12 }
+                    Toggle { id: wsApps; width: 200; text: "workspace icons"; on: Theme.state.barWsApps; onFlip: Theme.state.barWsApps = !Theme.state.barWsApps }
+                    Lb { topPadding: 6; text: "app icons on used desks — empty ones stay dots"; px: 10 }
                 }
             }
 
