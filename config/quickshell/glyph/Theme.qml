@@ -255,6 +255,7 @@ Singleton {
             property var bar: ["layout", "wifi", "bluetooth", "sound", "mic", "notes", "battery", "mode", "power"] // трей бара сверху вниз, см. bars
             property bool barTitle: true   // заголовок окна столбиком в баре
             property bool barWsApps: false // на точках столов — иконки приложений этих столов (Bar.wsWins)
+            property bool barWsMono: true  // при barWsApps: неактивные иконки обесцвечены и приглушены; выкл — в цвете
             property string barAt: "left" // left или top; за баром едут календарь, карточка батареи, дом, остров и вспышка Glyph
             property string barMode: "always" // always — как обычно, hidden — прячется при любом окне, smart — только когда лента заполнена
             property int barHoldMs: 300   // hidden/smart: сколько держать курсор у края, прежде чем бар выедет

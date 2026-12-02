@@ -404,8 +404,8 @@ PanelWindow {
                                     // неактивные столы приглушены: обесцвечены и темнее, активный — в цвете
                                     layer.enabled: true
                                     layer.effect: MultiEffect {
-                                        saturation: wsp.on ? 0 : -1
-                                        brightness: wsp.on ? 0 : -0.12
+                                        saturation: wsp.on || !Theme.state.barWsMono ? 0 : -1
+                                        brightness: wsp.on || !Theme.state.barWsMono ? 0 : -0.12
                                         Behavior on saturation { NumberAnimation { duration: 200 } }
                                         Behavior on brightness { NumberAnimation { duration: 200 } }
                                     }
@@ -430,8 +430,8 @@ PanelWindow {
                                     // неактивные столы приглушены: обесцвечены и темнее, активный — в цвете
                                     layer.enabled: true
                                     layer.effect: MultiEffect {
-                                        saturation: wsp.on ? 0 : -1
-                                        brightness: wsp.on ? 0 : -0.12
+                                        saturation: wsp.on || !Theme.state.barWsMono ? 0 : -1
+                                        brightness: wsp.on || !Theme.state.barWsMono ? 0 : -0.12
                                         Behavior on saturation { NumberAnimation { duration: 200 } }
                                         Behavior on brightness { NumberAnimation { duration: 200 } }
                                     }

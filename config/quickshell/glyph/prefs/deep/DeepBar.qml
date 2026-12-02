@@ -155,4 +155,25 @@ DeepPage {
     }
     Lb { visible: barDeep.zoneOK && Theme.state.barReveal !== "edge"; topPadding: 8; text: "opens the full-screen editor over your wallpaper · drag or wheel · steps of 10 px"; px: 10 }
     Lb { visible: barDeep.zoneOK && Theme.state.barReveal === "edge"; topPadding: 8; text: "edge uses the whole side — pick default or custom to edit zones"; px: 10 }
+
+    DeepGroup { text: "workspace icons" }
+
+    // ширина авто (lab.implicitWidth + 96): фиксированная обрезала подпись кружком
+    Toggle { text: "workspace icons"; on: Theme.state.barWsApps; onFlip: Theme.state.barWsApps = !Theme.state.barWsApps }
+    Lb { topPadding: 6; text: "app icons on used desks — empty ones stay dots"; px: 10 }
+
+    // вторая настройка видна только при включённой первой
+    Item {
+        width: parent.width
+        height: Theme.state.barWsApps ? 96 : 0
+        visible: Theme.state.barWsApps
+        Toggle {
+            y: 12
+            text: "monochrome inactive"
+            on: Theme.state.barWsMono
+            onFlip: Theme.state.barWsMono = !Theme.state.barWsMono
+        }
+        Lb { y: 82; text: "inactive desks' icons desaturated and dimmed · off keeps their colour"; px: 10 }
+    }
+    Item { width: parent.width; height: 48 }
 }
