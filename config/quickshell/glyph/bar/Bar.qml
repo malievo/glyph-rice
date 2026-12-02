@@ -336,8 +336,8 @@ PanelWindow {
                 Repeater {
                     model: root.count
 
-                    // стол: точка, а с Theme.state.barWsApps — по иконке на каждое окно стола.
-                    // Иконки идут стопкой вдоль бара (сверху — ряд), больше четырёх — «+N»
+                    // стол: точка, а с Theme.state.barWsApps — иконки окон стола стопкой вдоль
+                    // бара (сверху — ряд): одно окно — иконка, два — две, больше двух — иконка + счётчик
                     Item {
                         id: wsp
                         required property int index
@@ -346,9 +346,10 @@ PanelWindow {
                         readonly property bool busy: (Hyprland.workspaces.values.find(w => w.id === n)?.toplevels.values.length ?? 0) > 0
                         readonly property var wins: Theme.state.barWsApps ? root.wsWins(n) : []
                         readonly property bool occ: wins.length > 0
-                        readonly property int shown: Math.min(4, wins.length)
-                        readonly property int extra: wins.length - shown
-                        readonly property int units: shown + (extra > 0 ? 1 : 0)
+                        // ровно два окна — две иконки компактно; больше двух — одна иконка + счётчик
+                        readonly property int shown: wins.length === 2 ? 2 : 1
+                        readonly property bool many: wins.length > 2
+                        readonly property int units: shown
                         property real len: on ? 28 : 8
                         width: occ ? (root.vert ? 18 : units * 14 + (units - 1) * 2 + 6) : (root.vert ? 8 : len)
                         height: occ ? (root.vert ? units * 14 + (units - 1) * 2 + 4 : 18) : (root.vert ? len : 8)
@@ -389,7 +390,7 @@ PanelWindow {
                             opacity: wsp.occ ? 1 : 0
                             Behavior on opacity { NumberAnimation { duration: Theme.t } }
                             Repeater {
-                                model: wsp.wins.slice(0, wsp.extra > 0 ? 3 : 4)
+                                model: wsp.wins.slice(0, wsp.shown)
                                 Image {
                                     required property string modelData
                                     width: 14
@@ -397,18 +398,14 @@ PanelWindow {
                                     sourceSize.width: 28
                                     sourceSize.height: 28
                                     source: root.appIcon(modelData)
-                                }
-                            }
-                            Item {
-                                visible: wsp.extra > 0
-                                width: 14
-                                height: 14
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: "+" + wsp.extra
-                                    font.family: Theme.mono
-                                    font.pixelSize: 8
-                                    color: Theme.grey
+                                    // неактивные столы приглушены: обесцвечены и темнее, активный — в цвете
+                                    layer.enabled: true
+                                    layer.effect: MultiEffect {
+                                        saturation: wsp.on ? 0 : -1
+                                        brightness: wsp.on ? 0 : -0.12
+                                        Behavior on saturation { NumberAnimation { duration: 200 } }
+                                        Behavior on brightness { NumberAnimation { duration: 200 } }
+                                    }
                                 }
                             }
                         }
@@ -419,7 +416,7 @@ PanelWindow {
                             opacity: wsp.occ ? 1 : 0
                             Behavior on opacity { NumberAnimation { duration: Theme.t } }
                             Repeater {
-                                model: wsp.wins.slice(0, wsp.extra > 0 ? 3 : 4)
+                                model: wsp.wins.slice(0, wsp.shown)
                                 Image {
                                     required property string modelData
                                     width: 14
@@ -427,19 +424,33 @@ PanelWindow {
                                     sourceSize.width: 28
                                     sourceSize.height: 28
                                     source: root.appIcon(modelData)
+                                    // неактивные столы приглушены: обесцвечены и темнее, активный — в цвете
+                                    layer.enabled: true
+                                    layer.effect: MultiEffect {
+                                        saturation: wsp.on ? 0 : -1
+                                        brightness: wsp.on ? 0 : -0.12
+                                        Behavior on saturation { NumberAnimation { duration: 200 } }
+                                        Behavior on brightness { NumberAnimation { duration: 200 } }
+                                    }
                                 }
                             }
-                            Item {
-                                visible: wsp.extra > 0
-                                width: 14
-                                height: 14
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: "+" + wsp.extra
-                                    font.family: Theme.mono
-                                    font.pixelSize: 8
-                                    color: Theme.grey
-                                }
+                        }
+                        // счётчик: окон больше двух — число в углу, слот не растёт
+                        Rectangle {
+                            visible: wsp.many
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            width: cnt.implicitWidth + 5
+                            height: 9
+                            radius: 4.5
+                            color: Theme.s1
+                            Text {
+                                id: cnt
+                                anchors.centerIn: parent
+                                text: wsp.wins.length > 9 ? "9+" : wsp.wins.length
+                                font.family: Theme.mono
+                                font.pixelSize: 7
+                                color: wsp.on ? Theme.fg : Theme.grey
                             }
                         }
                         HoverHandler { id: wspHov; cursorShape: Qt.PointingHandCursor }
