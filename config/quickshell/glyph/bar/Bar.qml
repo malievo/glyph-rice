@@ -246,15 +246,18 @@ PanelWindow {
         }
         return Quickshell.iconPath(e?.icon || cls, "application-x-executable");
     }
-    // окна стола по одному: две консоли — две иконки, а не одна (Theme.state.barWsApps)
+    // окна стола, последние активные в фокусе первыми (focusHistoryID: 0 = текущий фокус).
+    // Показываем до двух иконок + счётчик, если окон больше — колонка не растягивается
     function wsWins(n) {
         const out = [];
         for (const t of Hyprland.toplevels.values) {
             if ((t.workspace?.id ?? -1) !== n) continue;
+            const ipc = t.lastIpcObject ?? {};
             // у части окон lastIpcObject пустой — показываем хотя бы общую иконку
-            out.push(t.lastIpcObject?.class || t.lastIpcObject?.initialClass || "application-x-executable");
+            out.push({ cls: ipc.class || ipc.initialClass || "application-x-executable", fh: ipc.focusHistoryID ?? 999 });
         }
-        return out;
+        out.sort((a, b) => a.fh - b.fh);
+        return out.map(o => o.cls);
     }
     // hyprland 0.56 с lua: dispatch принимает lua-выражение
     // сначала монитор этого бара: иначе стол откроется на том мониторе, где сейчас фокус (главный)
@@ -337,7 +340,7 @@ PanelWindow {
                     model: root.count
 
                     // стол: точка, а с Theme.state.barWsApps — иконки окон стола стопкой вдоль
-                    // бара (сверху — ряд): одно окно — иконка, два — две, больше двух — иконка + счётчик
+                    // бара (сверху — ряд): до двух последних активных иконок, больше двух — счётчик
                     Item {
                         id: wsp
                         required property int index
@@ -346,8 +349,8 @@ PanelWindow {
                         readonly property bool busy: (Hyprland.workspaces.values.find(w => w.id === n)?.toplevels.values.length ?? 0) > 0
                         readonly property var wins: Theme.state.barWsApps ? root.wsWins(n) : []
                         readonly property bool occ: wins.length > 0
-                        // ровно два окна — две иконки компактно; больше двух — одна иконка + счётчик
-                        readonly property int shown: wins.length === 2 ? 2 : 1
+                        // до двух иконок (последние активные в фокусе); больше двух — счётчик в углу
+                        readonly property int shown: Math.min(2, wins.length)
                         readonly property bool many: wins.length > 2
                         readonly property int units: shown
                         property real len: on ? 28 : 8
