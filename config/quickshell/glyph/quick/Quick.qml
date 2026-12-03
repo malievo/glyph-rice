@@ -19,6 +19,10 @@ PanelWindow {
     signal portalRequested
 
     property bool open: false
+    // чипы-контролы: стекло чуть прозрачнее карточек + тонкая кромка; ховер — светлая вуаль
+    readonly property color chip: Theme.isGlass("quick") ? Theme.fade(Theme.s2, 0.28) : Theme.s2
+    readonly property color chipRim: Theme.isGlass("quick") ? Theme.rim("quick") : "transparent"
+    readonly property color chipHot: Theme.isGlass("quick") ? Theme.fade(Theme.fg, 0.10) : Theme.s3
     // peeked — открыта наведением на правый край (Hot): клавиатуру не забирает, курсор ушёл с панели — закрывается сама
     property bool peeked: false
     function toggle() { peeked = false; open = !open; }
@@ -210,7 +214,8 @@ PanelWindow {
                             width: parent.width
                             height: 54
                             radius: Theme.corner(27)
-                            color: Theme.tile("quick")
+                            color: root.chip
+                            border { width: Theme.isGlass("quick") ? 1 : 0; color: root.chipRim }
                             readonly property real cell: (width - 12) / Math.max(1, Sys.ancModes.length)
                             readonly property int at: Sys.ancModes.findIndex(m => m[0] === Sys.ear?.mode)
                             Rectangle {
@@ -232,9 +237,15 @@ PanelWindow {
                                     x: 6 + anc.cell * index
                                     width: anc.cell
                                     height: anc.height
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        anchors.margins: 6
+                                        radius: height / 2
+                                        color: amHov.hovered && anc.at !== am.index ? (Theme.isGlass("quick") ? Theme.fade(Theme.fg, 0.10) : Theme.s3) : "transparent"
+                                    }
                                     Lb { anchors.centerIn: parent; text: am.modelData[1]; color: anc.at === am.index ? Theme.ink : Theme.grey }
                                     TapHandler { onTapped: { root.pin(); Sys.setAnc(am.modelData[0]); } }
-                                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                                    HoverHandler { id: amHov; cursorShape: Qt.PointingHandCursor }
                                 }
                             }
                         }
@@ -278,7 +289,8 @@ PanelWindow {
                             width: parent.width - game.width - 12
                             height: 54
                             radius: Theme.corner(27)
-                            color: Theme.tile("quick")
+                            color: root.chip
+                            border { width: Theme.isGlass("quick") ? 1 : 0; color: root.chipRim }
                             readonly property real cell: (width - 12) / Rules.modeCount
                             Rectangle {
                                 x: 6 + modes.cell * Rules.mode
@@ -298,6 +310,12 @@ PanelWindow {
                                     x: 6 + modes.cell * index
                                     width: modes.cell
                                     height: modes.height
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        anchors.margins: 6
+                                        radius: height / 2
+                                        color: mcHov.hovered && !mc.on ? (Theme.isGlass("quick") ? Theme.fade(Theme.fg, 0.10) : Theme.s3) : "transparent"
+                                    }
                                     Row {
                                         anchors.centerIn: parent
                                         spacing: 10
@@ -319,7 +337,7 @@ PanelWindow {
                                         Lb { anchors.verticalCenter: parent.verticalCenter; text: Rules.modes[mc.index].short; color: mc.on ? Theme.ink : Theme.grey }
                                     }
                                     TapHandler { onTapped: { root.pin(); Rules.setMode(mc.index); } }
-                                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                                    HoverHandler { id: mcHov; cursorShape: Qt.PointingHandCursor }
                                 }
                             }
                         }
@@ -328,11 +346,11 @@ PanelWindow {
                             width: 54
                             height: 54
                             radius: 27
-                            color: Rules.store.game ? Theme.fg : Theme.tile("quick")
-                            Behavior on color { ColorAnimation { duration: Theme.t } }
+                            color: Rules.store.game ? Theme.fg : gameHov.hovered ? root.chipHot : root.chip
+                            border { width: Theme.isGlass("quick") && !Rules.store.game ? 1 : 0; color: gameHov.hovered ? Theme.fade(Theme.fg, 0.26) : root.chipRim }
                             Icon { anchors.centerIn: parent; text: "\u{F0297}"; font.pixelSize: 22; color: Rules.store.game ? Theme.ink : Theme.fg }
                             TapHandler { onTapped: { root.pin(); Rules.store.game = !Rules.store.game; } }
-                            HoverHandler { cursorShape: Qt.PointingHandCursor }
+                            HoverHandler { id: gameHov; cursorShape: Qt.PointingHandCursor }
                         }
                     }
 
@@ -460,7 +478,9 @@ PanelWindow {
         width: 44
         height: 44
         radius: 22
-        color: Theme.tile("quick")
+        color: hov.hovered ? root.chipHot : root.chip
+        border { width: Theme.isGlass("quick") ? 1 : 0; color: hov.hovered ? Theme.fade(Theme.fg, 0.26) : root.chipRim }
+        HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }
         Icon { anchors.centerIn: parent; text: parent.icon }
         TapHandler { onTapped: { root.pin(); parent.clicked(); } }
     }
@@ -477,8 +497,9 @@ PanelWindow {
         width: (col.width - 12) / 2
         height: 76
         radius: Theme.corner(38)
-        color: on ? Theme.fg : Theme.tile("quick")
-        Behavior on color { ColorAnimation { duration: Theme.t } }
+        color: on ? Theme.fg : hov.hovered ? root.chipHot : root.chip
+        border { width: Theme.isGlass("quick") && !pill.on ? 1 : 0; color: hov.hovered ? Theme.fade(Theme.fg, 0.26) : root.chipRim }
+        HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }
         Rectangle {
             id: pi
             x: 12
@@ -531,8 +552,9 @@ PanelWindow {
             width: 68
             height: 68
             radius: 34
-            color: tile.on ? Theme.fg : Theme.tile("quick")
-            Behavior on color { ColorAnimation { duration: Theme.t } }
+            color: tile.on ? Theme.fg : hov.hovered ? root.chipHot : root.chip
+            border { width: Theme.isGlass("quick") && !tile.on ? 1 : 0; color: hov.hovered ? Theme.fade(Theme.fg, 0.26) : root.chipRim }
+            HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }
             Icon { anchors.centerIn: parent; text: tile.icon; font.pixelSize: 24; color: tile.on ? Theme.ink : Theme.fg }
             TapHandler { onTapped: tile.clicked() }
             TapHandler { acceptedButtons: Qt.RightButton; onTapped: { root.pin(); tile.menu(); } }
@@ -549,7 +571,9 @@ PanelWindow {
         width: col.width
         height: 54
         radius: Theme.corner(27)
-        color: Theme.tile("quick")
+        color: hov.hovered ? root.chipHot : root.chip
+        border { width: Theme.isGlass("quick") ? 1 : 0; color: hov.hovered ? Theme.fade(Theme.fg, 0.26) : root.chipRim }
+        HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }
         // пустая часть — точки шагом 11. Не svg-плиткой: она растрируется в 11px и мылится масштабом холста
         Row {
             x: 10
