@@ -844,8 +844,8 @@ PanelWindow {
                     wall: popGlass
                     part: "bar"
                     rad: card.radius
-                    rx: root.vert ? 92 : Math.max(14, root.popAt.x + 14 - card.width)
-                    ry: root.vert ? Math.max(14, root.popAt.y + 14 - card.height) : 92
+                    rx: root.vert ? Theme.barSpan + Theme.barGap : Math.max(Theme.barGap, root.popAt.x + Theme.barGap - card.width)
+                    ry: root.vert ? Math.max(Theme.barGap, root.popAt.y + Theme.barGap - card.height) : Theme.barSpan + Theme.barGap
                     sw: root.screenW
                     sh: root.screenH
                 }

@@ -250,7 +250,7 @@ Scope {
                                 rad: pillBox.radius
                                 rim: c.crit ? Theme.red : Theme.fade(Theme.fg, Theme.light ? 0.35 : 0.45)
                                 rx: (islWin.screenW - 600) / 2 + pillBox.x
-                                ry: (root.underBar ? 78 : 0) + col.y + c.y + pillBox.y
+                                ry: (root.underBar ? Theme.barSpan : 0) + col.y + c.y + pillBox.y
                                 sw: islWin.screenW
                                 sh: islWin.screenH
                             }
