@@ -297,22 +297,25 @@ Singleton {
     // kitty подключает этот файл после своих цветов (include в kitty.conf); demonshot пишет туда же свою палитру
     FileView { id: kitty; path: Quickshell.env("HOME") + "/.config/demonshot/kitty.conf"; printErrors: false }
 
-    // real-glass: гипр-правила blur живут в state-файле (rules.lua подключает его при reload);
-    // переключатель в Prefs пишет файл и просит hyprctl reload. Нет файла (первый старт) — создать и применить
-    FileView {
-        id: realGlassFile
-        path: Quickshell.env("HOME") + "/.local/state/rice/realglass.lua"
-        printErrors: false
-    }
+    // real-glass: гипр-правила blur живут в state-файле (rules.lua подключает его при reload).
+    // Запись и reload — ОДНИМ sh-процессом: setText асинхронный, и при быстрых кликах reload успевал
+    // прочитать старый файл — режимы перемешивались (то blur всего стола, то всё прозрачное)
     function realGlassLua() {
         return Theme.state.realGlass
             ? '-- real-glass: настоящий blur кадра под панелями; файл пишет Theme.syncRealGlass, не править руками\n'
-              + 'hl.layer_rule({ match = { namespace = "glyph-(bar|deck|launcher|cal|clip|note|vpn|charms|buds|quick|island)" }, blur = true, blur_popups = true, ignore_alpha = 0.02 })\n'
-            : '-- real-glass выключен: панели на запечённой текстуре обоев\n';
+              + 'hl.layer_rule({ match = { namespace = "glyph-(bar|deck|launcher|cal|clip|note|vpn|charms|buds|quick|island)" }, blur = true, blur_popups = true, ignore_alpha = 0.02 })'
+            : '-- real-glass выключен: панели на запечённой текстуре обоев';
     }
-    function syncRealGlass() {
-        realGlassFile.setText(realGlassLua());
-        Quickshell.execDetached(["hyprctl", "reload"]);
+    function syncRealGlass() { glassSync.restart() } // дебаунс: пачка быстрых переключений — один reload с финальным состоянием
+    Timer {
+        id: glassSync
+        interval: 150
+        onTriggered: {
+            // содержимое без одинарных кавычек — кладём в sh как есть, printf + reload без гонки
+            const payload = Theme.realGlassLua().split("\n").join("' '");
+            Quickshell.execDetached(["sh", "-c",
+                "printf '%s\\n' '" + payload + "' > \"$HOME/.local/state/rice/realglass.lua\" && hyprctl reload"]);
+        }
     }
     // 16 ANSI из концепта: пастель только терминалу. Светлая тема их переставляет (make)
     readonly property var ansi: ["#0E0E0E", "#D71921", "#9BB59A", "#D9C38A", "#8EA3C2", "#B79BC2", "#8FB8B8", "#C9C9C9",
