@@ -19,10 +19,9 @@ PanelWindow {
     signal portalRequested
 
     property bool open: false
-    // чипы-контролы: стекло чуть прозрачнее карточек + тонкая кромка; ховер — светлая вуаль
+    // чипы-контролы: стекло чуть прозрачнее карточек + тонкая кромка; ховер — плавная градиентная вуаль, подъём и нажатие
     readonly property color chip: Theme.isGlass("quick") ? Theme.fade(Theme.s2, 0.28) : Theme.s2
     readonly property color chipRim: Theme.isGlass("quick") ? Theme.rim("quick") : "transparent"
-    readonly property color chipHot: Theme.isGlass("quick") ? Theme.fade(Theme.fg, 0.10) : Theme.s3
     // peeked — открыта наведением на правый край (Hot): клавиатуру не забирает, курсор ушёл с панели — закрывается сама
     property bool peeked: false
     function toggle() { peeked = false; open = !open; }
@@ -241,7 +240,9 @@ PanelWindow {
                                         anchors.fill: parent
                                         anchors.margins: 6
                                         radius: height / 2
-                                        color: amHov.hovered && anc.at !== am.index ? (Theme.isGlass("quick") ? Theme.fade(Theme.fg, 0.10) : Theme.s3) : "transparent"
+                                        color: Theme.isGlass("quick") ? Theme.fade(Theme.fg, 0.10) : Theme.s3
+                                        opacity: amHov.hovered && anc.at !== am.index ? 1 : 0
+                                        Behavior on opacity { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } }
                                     }
                                     Lb { anchors.centerIn: parent; text: am.modelData[1]; color: anc.at === am.index ? Theme.ink : Theme.grey }
                                     TapHandler { onTapped: { root.pin(); Sys.setAnc(am.modelData[0]); } }
@@ -314,7 +315,9 @@ PanelWindow {
                                         anchors.fill: parent
                                         anchors.margins: 6
                                         radius: height / 2
-                                        color: mcHov.hovered && !mc.on ? (Theme.isGlass("quick") ? Theme.fade(Theme.fg, 0.10) : Theme.s3) : "transparent"
+                                        color: Theme.isGlass("quick") ? Theme.fade(Theme.fg, 0.10) : Theme.s3
+                                        opacity: mcHov.hovered && !mc.on ? 1 : 0
+                                        Behavior on opacity { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } }
                                     }
                                     Row {
                                         anchors.centerIn: parent
@@ -346,10 +349,23 @@ PanelWindow {
                             width: 54
                             height: 54
                             radius: 27
-                            color: Rules.store.game ? Theme.fg : gameHov.hovered ? root.chipHot : root.chip
-                            border { width: Theme.isGlass("quick") && !Rules.store.game ? 1 : 0; color: gameHov.hovered ? Theme.fade(Theme.fg, 0.26) : root.chipRim }
+                            color: Rules.store.game ? Theme.fg : root.chip
+                            border { width: Theme.isGlass("quick") && !Rules.store.game ? 1 : 0; color: gameHov.hovered && !Rules.store.game ? Theme.fade(Theme.fg, 0.28) : root.chipRim }
+                            Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                            scale: gameTap.pressed ? 0.93 : gameHov.hovered ? 1.05 : 1
+                            Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: parent.radius
+                                opacity: gameHov.hovered && !Rules.store.game ? 1 : 0
+                                Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: Theme.fade(Theme.fg, 0.14) }
+                                    GradientStop { position: 1.0; color: Theme.fade(Theme.fg, 0.02) }
+                                }
+                            }
                             Icon { anchors.centerIn: parent; text: "\u{F0297}"; font.pixelSize: 22; color: Rules.store.game ? Theme.ink : Theme.fg }
-                            TapHandler { onTapped: { root.pin(); Rules.store.game = !Rules.store.game; } }
+                            TapHandler { id: gameTap; onTapped: { root.pin(); Rules.store.game = !Rules.store.game; } }
                             HoverHandler { id: gameHov; cursorShape: Qt.PointingHandCursor }
                         }
                     }
@@ -478,11 +494,25 @@ PanelWindow {
         width: 44
         height: 44
         radius: 22
-        color: hov.hovered ? root.chipHot : root.chip
-        border { width: Theme.isGlass("quick") ? 1 : 0; color: hov.hovered ? Theme.fade(Theme.fg, 0.26) : root.chipRim }
+        color: root.chip
+        border { width: Theme.isGlass("quick") ? 1 : 0; color: hov.hovered ? Theme.fade(Theme.fg, 0.28) : root.chipRim }
+        Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+        scale: tap.pressed ? 0.94 : hov.hovered ? 1.05 : 1
+        Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+        // вуаль-подсветка: сверху светлее — «жидкое стекло», проявляется плавно
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            opacity: hov.hovered ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Theme.fade(Theme.fg, 0.14) }
+                GradientStop { position: 1.0; color: Theme.fade(Theme.fg, 0.02) }
+            }
+        }
         HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }
         Icon { anchors.centerIn: parent; text: parent.icon }
-        TapHandler { onTapped: { root.pin(); parent.clicked(); } }
+        TapHandler { id: tap; onTapped: { root.pin(); parent.clicked(); } }
     }
     // пилюля: вкл — белая, текст чёрный. Правый клик — список сетей/устройств, шеврон показывает, открыт ли
     component Pill: Rectangle {
@@ -497,8 +527,21 @@ PanelWindow {
         width: (col.width - 12) / 2
         height: 76
         radius: Theme.corner(38)
-        color: on ? Theme.fg : hov.hovered ? root.chipHot : root.chip
-        border { width: Theme.isGlass("quick") && !pill.on ? 1 : 0; color: hov.hovered ? Theme.fade(Theme.fg, 0.26) : root.chipRim }
+        color: on ? Theme.fg : root.chip
+        border { width: Theme.isGlass("quick") && !pill.on ? 1 : 0; color: hov.hovered && !pill.on ? Theme.fade(Theme.fg, 0.28) : root.chipRim }
+        Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+        scale: tap.pressed ? 0.97 : hov.hovered ? 1.02 : 1
+        Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            opacity: hov.hovered && !pill.on ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Theme.fade(Theme.fg, 0.13) }
+                GradientStop { position: 1.0; color: Theme.fade(Theme.fg, 0.02) }
+            }
+        }
         HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }
         Rectangle {
             id: pi
@@ -533,7 +576,7 @@ PanelWindow {
             rotation: pill.picked ? 180 : 0
             Behavior on rotation { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
         }
-        TapHandler { onTapped: pill.clicked() }
+        TapHandler { id: tap; onTapped: pill.clicked() }
         TapHandler { acceptedButtons: Qt.RightButton; onTapped: { root.pin(); pill.menu(); } }
     }
     // круглая плитка 68: вкл — белый круг. Правый клик — menu (у record — настройки записи), открыто — подпись белая
@@ -552,11 +595,24 @@ PanelWindow {
             width: 68
             height: 68
             radius: 34
-            color: tile.on ? Theme.fg : hov.hovered ? root.chipHot : root.chip
-            border { width: Theme.isGlass("quick") && !tile.on ? 1 : 0; color: hov.hovered ? Theme.fade(Theme.fg, 0.26) : root.chipRim }
+            color: tile.on ? Theme.fg : root.chip
+            border { width: Theme.isGlass("quick") && !tile.on ? 1 : 0; color: hov.hovered && !tile.on ? Theme.fade(Theme.fg, 0.28) : root.chipRim }
+            Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+            scale: tap.pressed ? 0.93 : hov.hovered ? 1.05 : 1
+            Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                opacity: hov.hovered && !tile.on ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Theme.fade(Theme.fg, 0.14) }
+                    GradientStop { position: 1.0; color: Theme.fade(Theme.fg, 0.02) }
+                }
+            }
             HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }
             Icon { anchors.centerIn: parent; text: tile.icon; font.pixelSize: 24; color: tile.on ? Theme.ink : Theme.fg }
-            TapHandler { onTapped: tile.clicked() }
+            TapHandler { id: tap; onTapped: tile.clicked() }
             TapHandler { acceptedButtons: Qt.RightButton; onTapped: { root.pin(); tile.menu(); } }
         }
         Lb { anchors.horizontalCenter: parent.horizontalCenter; text: tile.name; px: 10; color: tile.picked ? Theme.fg : Theme.grey }
@@ -571,8 +627,19 @@ PanelWindow {
         width: col.width
         height: 54
         radius: Theme.corner(27)
-        color: hov.hovered ? root.chipHot : root.chip
-        border { width: Theme.isGlass("quick") ? 1 : 0; color: hov.hovered ? Theme.fade(Theme.fg, 0.26) : root.chipRim }
+        color: root.chip
+        border { width: Theme.isGlass("quick") ? 1 : 0; color: hov.hovered ? Theme.fade(Theme.fg, 0.28) : root.chipRim }
+        Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            opacity: hov.hovered ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Theme.fade(Theme.fg, 0.10) }
+                GradientStop { position: 1.0; color: Theme.fade(Theme.fg, 0.02) }
+            }
+        }
         HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }
         // пустая часть — точки шагом 11. Не svg-плиткой: она растрируется в 11px и мылится масштабом холста
         Row {
