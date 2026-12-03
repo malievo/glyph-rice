@@ -68,7 +68,8 @@ PanelWindow {
     Timer { running: true; interval: 1500; onTriggered: root.deskArmed = true }
     Timer { id: deskT; interval: 900; onTriggered: root.deskOn = 0 }
     onActiveChanged: {
-        if (!root.deskArmed || Hyprland.focusedMonitor?.name !== root.screen?.name) return;
+        // чип — замена точек бара: видимый бар и так показывает столы (иначе он просвечивает под стеклом)
+        if (!root.deskArmed || root.shown || Hyprland.focusedMonitor?.name !== root.screen?.name) return;
         root.deskOn = 1;
         deskT.restart();
     }
@@ -85,7 +86,7 @@ PanelWindow {
     }
     function syncSpecial() { const n = (mon?.lastIpcObject?.specialWorkspace?.name ?? "").replace(/^special:/, ""); if (n !== root.specialWs) root.specialWs = n; }
     onIsSpecialChanged: {
-        if (root.isSpecial || !root.deskArmed || Hyprland.focusedMonitor?.name !== root.screen?.name) return;
+        if (root.isSpecial || root.shown || !root.deskArmed || Hyprland.focusedMonitor?.name !== root.screen?.name) return;
         root.deskOn = 1;
         deskT.restart();
     }
