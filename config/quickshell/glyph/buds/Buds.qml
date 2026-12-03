@@ -77,7 +77,7 @@ PanelWindow {
         NumberAnimation { from: 1; to: 0; duration: 1600; easing.type: Easing.InOutSine }
     }
 
-    visible: t > 0.06 // снимаем до нуля: иначе на хвосте фейда гаснет blur и проступают силуэты
+    visible: t > 0.01 // окно снимаем в самом конце анимации: blur живёт до нуля (ignore_alpha 0.001) — силуэтов нет и фейд не обрывается
     anchors.bottom: true
     implicitWidth: Math.ceil(460 * Theme.s)
     implicitHeight: Math.ceil(520 * Theme.s)

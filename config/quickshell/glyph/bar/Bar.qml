@@ -820,6 +820,7 @@ PanelWindow {
     property point popAt
     function peek(it) { if (!pop.visible) popAt = it.mapToItem(pill, it.width, it.height); }
     property bool powOpen: false
+    onPowOpenChanged: pop.popTween(root.powOpen)
     property int powPeek: -1
     onPowHotChanged: powHot ? powOpenT.restart() : powCloseT.restart()
     Timer { id: powOpenT; interval: 180; onTriggered: if (root.powHot) root.powOpen = true }
@@ -832,9 +833,18 @@ PanelWindow {
 
     PopupWindow {
         id: pop
-        property real t: root.powOpen ? 1 : 0
-        Behavior on t { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
-        visible: t > 0.06 // снимаем до нуля: иначе на хвосте фейда гаснет blur и проступают силуэты
+        property real t: 0
+        // вход glide 350, выход 160 OutCubic — как у панелей
+        function popTween(onAnim) {
+            popT.stop();
+            popT.to = onAnim ? 1 : 0;
+            popT.duration = onAnim ? Theme.t : 160;
+            popT.easing.type = onAnim ? Easing.BezierSpline : Easing.InCubic;
+            if (onAnim) popT.easing.bezierCurve = Theme.glide;
+            popT.start();
+        }
+        NumberAnimation { id: popT; target: pop; property: "t" }
+        visible: t > 0.01 // окно снимаем в самом конце анимации: blur живёт до нуля (ignore_alpha 0.001) — силуэтов нет и фейд не обрывается
         // от внутреннего края пилюли бара с тем же зазором; сбоку растёт вверх от popAt, сверху — вниз и влево
         anchor.item: pill
         anchor.rect: root.vert ? Qt.rect(pill.width + Theme.barGap, root.popAt.y, 1, 1) : Qt.rect(root.popAt.x, pill.height + Theme.barGap, 1, 1)

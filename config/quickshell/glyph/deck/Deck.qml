@@ -73,11 +73,20 @@ Scope {
                 id: win
 
                 readonly property bool open: root.on === s.modelData
-                property real t: open ? 1 : 0
-                Behavior on t { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+                property real t: 0
+                function tween(onAnim) {
+                    tAnim.stop();
+                    tAnim.to = onAnim ? 1 : 0;
+                    tAnim.duration = onAnim ? Theme.t : 160;
+                    tAnim.easing.type = onAnim ? Easing.BezierSpline : Easing.InCubic;
+                    if (onAnim) tAnim.easing.bezierCurve = Theme.glide;
+                    tAnim.start();
+                }
+                onOpenChanged: tween(open)
+                NumberAnimation { id: tAnim; target: win; property: "t" }
 
                 screen: s.modelData
-                visible: t > 0.06 // снимаем до нуля: иначе на хвосте фейда гаснет blur и проступают силуэты
+                visible: t > 0.01 // окно снимаем в самом конце анимации: blur живёт до нуля (ignore_alpha 0.001) — силуэтов нет и фейд не обрывается
                 anchors.bottom: true
                 implicitWidth: Math.ceil(panel.width * Theme.s)
                 implicitHeight: Math.ceil((panel.height + 14) * Theme.s)

@@ -303,7 +303,7 @@ Singleton {
     function realGlassLua() {
         return Theme.state.realGlass
             ? '-- real-glass: настоящий blur кадра под панелями; файл пишет Theme.syncRealGlass, не править руками\n'
-              + 'hl.layer_rule({ match = { namespace = "glyph-(bar|deck|launcher|cal|clip|note|vpn|charms|buds|quick|island)" }, blur = true, blur_popups = true, ignore_alpha = 0.02 })'
+              + 'hl.layer_rule({ match = { namespace = "glyph-(bar|deck|launcher|cal|clip|note|vpn|charms|buds|quick|island)" }, blur = true, blur_popups = true, ignore_alpha = 0.001 })'
             : '-- real-glass выключен: панели на запечённой текстуре обоев';
     }
     function syncRealGlass() { glassSync.restart() } // дебаунс: пачка быстрых переключений — один reload с финальным состоянием

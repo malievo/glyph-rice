@@ -32,13 +32,24 @@ PanelWindow {
     }
     // открытый список: "wifi" | "bt" — под пилюлями (Picker), "rec" — под плитками (Rec), "" — ничего
     property string pick: ""
-    onOpenChanged: if (open) Sys.earRun([]); else pick = ""
+    onOpenChanged: { if (open) Sys.earRun([]); else pick = ""; tween(root.open); }
     // курсор 500мс вне панели и полосы Hot — закрываем. seen: Hyprland не отдаёт курсор свежей поверхности, пока мышь не сдвинется —
     // до первого движения неизвестно, где он, и панель ждёт (иначе у неподвижного курсора открывалась и тут же закрывалась)
     Timer { interval: 500; running: root.open && root.peeked && seen.hovered && !keep.hovered && !edge.hovered; onTriggered: root.close() }
 
-    property real t: open ? 1 : 0
-    Behavior on t { NumberAnimation { duration: root.open ? Theme.t : 160; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+    property real t: 0
+    // вход — прежний glide (350 мс); выход — 160 мс OutCubic с разгоном к концу: хвост glide «замирал»,
+    // и панель пропадала рывком последним кадром
+    function tween(onAnim) {
+        tAnim.stop();
+        tAnim.to = onAnim ? 1 : 0;
+        tAnim.duration = onAnim ? Theme.t : 160;
+        tAnim.easing.type = onAnim ? Easing.BezierSpline : Easing.InCubic;
+        if (onAnim) tAnim.easing.bezierCurve = Theme.glide;
+        tAnim.start();
+    }
+    NumberAnimation { id: tAnim; target: root; property: "t" }
+
 
     // 0.06 — снять слой ещё до нуля: иначе на последних процентах прозрачности blur гаснет по порогу
     // ignore_alpha и на кадр проступают тёмные силуэты кнопок

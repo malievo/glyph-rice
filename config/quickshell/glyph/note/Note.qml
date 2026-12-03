@@ -34,8 +34,19 @@ PanelWindow {
 
     NoteReminders { id: reminders; directory: root.dir }
     readonly property bool reminderPending: reminders.pending(cur)
-    property real t: shown ? 1 : 0
-    Behavior on t { NumberAnimation { duration: root.shown ? Theme.t : 160; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+    property real t: 0
+    // вход — прежний glide (350 мс); выход — 160 мс OutCubic с разгоном к концу: хвост glide «замирал»,
+    // и панель пропадала рывком последним кадром
+    function tween(onAnim) {
+        tAnim.stop();
+        tAnim.to = onAnim ? 1 : 0;
+        tAnim.duration = onAnim ? Theme.t : 160;
+        tAnim.easing.type = onAnim ? Easing.BezierSpline : Easing.InCubic;
+        if (onAnim) tAnim.easing.bezierCurve = Theme.glide;
+        tAnim.start();
+    }
+    NumberAnimation { id: tAnim; target: root; property: "t" }
+
     property real dt: drawer ? 1 : 0
     Behavior on dt { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
 
@@ -323,7 +334,7 @@ PanelWindow {
     Timer { id: autosave; interval: 600; onTriggered: root.advance() }
     Timer { id: statusTimer; interval: 1600; onTriggered: root.status = "" }
 
-    visible: t > 0.06 // снимаем до нуля: иначе на хвосте фейда гаснет blur и проступают силуэты
+    visible: t > 0.01 // окно снимаем в самом конце анимации: blur живёт до нуля (ignore_alpha 0.001) — силуэтов нет и фейд не обрывается
     anchors { left: true; right: true; top: true; bottom: true }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
@@ -331,7 +342,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.namespace: "glyph-note"
 
-    onShownChanged: if (shown) ed.forceActiveFocus()
+    onShownChanged: { if (shown) ed.forceActiveFocus(); tween(root.shown); }
     Component.onCompleted: start("directory", [])
 
     Rectangle {
