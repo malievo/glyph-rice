@@ -71,7 +71,8 @@ PanelWindow {
             // внутренний край пилюли (зазор + толщина) и ещё зазор, выезжает от бара; поперёк — по центру, где часы
             readonly property real off: Theme.barSpan + Theme.barGap - 24 * (1 - root.t)
             readonly property bool onTop: Theme.state.barAt === "top"
-            // при закрытии панель уезжает целиком: к левому краю (бар сбоку) или вверх (бар сверху)
+            // закрытие — в ту же сторону, что и открытие: сбоку уходит влево (к бару и за край),
+            // сверху — вверх; никаких смен направления
             x: onTop ? (parent.width - width) / 2 : off - root.outX * (width + off + 20)
             y: onTop ? off - root.outX * (height + off + 20) : (parent.height - height) / 2
             width: 440
