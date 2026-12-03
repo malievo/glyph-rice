@@ -26,8 +26,8 @@ PanelWindow {
     // иконка темы или путь из .desktop; нет её (или файла) — общий значок приложения, а не пустой круг
     function icon(name) { return Quickshell.iconPath(name || "application-x-executable", "application-x-executable"); }
 
-    // запуск через Hyprland: exec-диспетчер метит процесс токеном текущего стола, поэтому окно
-    // (и дочерние окна при misc:initial_workspace_tracking = 2) откроется на столе запуска, даже если ушли
+    // запуск через Hyprland: exec-диспетчер помечает процесс токеном текущего стола, и при
+    // misc:initial_workspace_tracking = 1 первое окно приложения откроется на столе запуска
     function shq(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
     function launchApp(entry) {
         const cmd = entry.command;
