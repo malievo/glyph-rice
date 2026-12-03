@@ -128,7 +128,7 @@ PanelWindow {
     property int cur: 0 // курсор клавиатуры по узлам
     property bool shown: false
     property real t: shown ? 1 : 0
-    Behavior on t { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+    Behavior on t { NumberAnimation { duration: root.shown ? Theme.t : 160; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
 
     function open() {
         HappState.wake(); // подменю серверов Happ строит только по AboutToShow
@@ -152,9 +152,19 @@ PanelWindow {
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.namespace: "glyph-vpn"
 
+    readonly property real screenW: (screen?.width ?? 1920) / Theme.s
+    readonly property real screenH: (screen?.height ?? 1080) / Theme.s
+    GlassWall {
+        id: vpnGlass
+        active: Theme.isGlass("panels") && root.visible
+        screenName: root.screen?.name ?? ""
+        screenW: root.screenW
+        screenH: root.screenH
+    }
+
     Rectangle {
         anchors.fill: parent
-        color: Theme.scrim
+        color: Theme.isGlass("panels") ? "transparent" : Theme.scrim
         opacity: root.t
         MouseArea { anchors.fill: parent; onClicked: root.close() }
     }
@@ -170,8 +180,9 @@ PanelWindow {
             height: 760
             opacity: root.t
             radius: Theme.corner(44)
-            color: Theme.s1
-            border { width: 1; color: Theme.s2 }
+            color: vpnGlass.ready ? "transparent" : Theme.surf("panels")
+            border { width: vpnGlass.ready ? 0 : 1; color: Theme.rim("panels") }
+            Glass { wall: vpnGlass; part: "panels"; rad: Theme.corner(44); rx: panel.x; ry: panel.y; sw: root.screenW; sh: root.screenH }
             focus: true
             MouseArea { anchors.fill: parent } // клик по панели не закрывает
 
@@ -318,7 +329,7 @@ PanelWindow {
                         width: list.width
                         height: 52
                         radius: Theme.corner(26)
-                        color: on ? Theme.fg : index === root.cur ? Theme.s2 : Theme.fade(Theme.s2, 0)
+                        color: on ? Theme.fg : index === root.cur ? Theme.tile("panels") : Theme.fade(Theme.s2, 0)
                         Behavior on color { ColorAnimation { duration: Theme.t } }
 
                         Num {
@@ -386,7 +397,7 @@ PanelWindow {
         width: 164
         height: 76
         radius: Theme.corner(38)
-        color: on ? Theme.fg : Theme.s2
+        color: on ? Theme.fg : Theme.tile("panels")
         Behavior on color { ColorAnimation { duration: Theme.t } }
         Rectangle {
             id: pi

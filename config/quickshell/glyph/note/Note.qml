@@ -35,7 +35,7 @@ PanelWindow {
     NoteReminders { id: reminders; directory: root.dir }
     readonly property bool reminderPending: reminders.pending(cur)
     property real t: shown ? 1 : 0
-    Behavior on t { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+    Behavior on t { NumberAnimation { duration: root.shown ? Theme.t : 160; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
     property real dt: drawer ? 1 : 0
     Behavior on dt { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
 

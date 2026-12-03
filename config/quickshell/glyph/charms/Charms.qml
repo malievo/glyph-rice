@@ -25,7 +25,7 @@ PanelWindow {
 
     property bool shown: false
     property real t: shown ? 1 : 0
-    Behavior on t { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+    Behavior on t { NumberAnimation { duration: root.shown ? Theme.t : 160; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
 
     function open() {
         input.text = "";

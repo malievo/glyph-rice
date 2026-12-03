@@ -18,7 +18,7 @@ PanelWindow {
     onOpenChanged: if (open) shift = 0
 
     property real t: open ? 1 : 0
-    Behavior on t { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+    Behavior on t { NumberAnimation { duration: root.open ? Theme.t : 160; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
 
     visible: t > 0
     anchors { left: true; right: true; top: true; bottom: true }
