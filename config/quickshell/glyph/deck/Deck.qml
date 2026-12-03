@@ -77,7 +77,7 @@ Scope {
                 Behavior on t { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
 
                 screen: s.modelData
-                visible: t > 0
+                visible: t > 0.06 // снимаем до нуля: иначе на хвосте фейда гаснет blur и проступают силуэты
                 anchors.bottom: true
                 implicitWidth: Math.ceil(panel.width * Theme.s)
                 implicitHeight: Math.ceil((panel.height + 14) * Theme.s)

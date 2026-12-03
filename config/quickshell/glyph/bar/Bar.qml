@@ -814,7 +814,7 @@ PanelWindow {
         id: pop
         property real t: root.powOpen ? 1 : 0
         Behavior on t { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
-        visible: t > 0
+        visible: t > 0.06 // снимаем до нуля: иначе на хвосте фейда гаснет blur и проступают силуэты
         // от внутреннего края пилюли бара с тем же зазором; сбоку растёт вверх от popAt, сверху — вниз и влево
         anchor.item: pill
         anchor.rect: root.vert ? Qt.rect(pill.width + Theme.barGap, root.popAt.y, 1, 1) : Qt.rect(root.popAt.x, pill.height + Theme.barGap, 1, 1)

@@ -77,7 +77,7 @@ PanelWindow {
         NumberAnimation { from: 1; to: 0; duration: 1600; easing.type: Easing.InOutSine }
     }
 
-    visible: t > 0
+    visible: t > 0.06 // снимаем до нуля: иначе на хвосте фейда гаснет blur и проступают силуэты
     anchors.bottom: true
     implicitWidth: Math.ceil(460 * Theme.s)
     implicitHeight: Math.ceil(520 * Theme.s)

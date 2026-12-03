@@ -323,7 +323,7 @@ PanelWindow {
     Timer { id: autosave; interval: 600; onTriggered: root.advance() }
     Timer { id: statusTimer; interval: 1600; onTriggered: root.status = "" }
 
-    visible: t > 0
+    visible: t > 0.06 // снимаем до нуля: иначе на хвосте фейда гаснет blur и проступают силуэты
     anchors { left: true; right: true; top: true; bottom: true }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"

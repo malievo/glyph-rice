@@ -20,7 +20,7 @@ PanelWindow {
     property real t: open ? 1 : 0
     Behavior on t { NumberAnimation { duration: root.open ? Theme.t : 160; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
 
-    visible: t > 0
+    visible: t > 0.06 // снимаем до нуля: иначе на хвосте фейда гаснет blur и проступают силуэты
     anchors { left: true; right: true; top: true; bottom: true }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"

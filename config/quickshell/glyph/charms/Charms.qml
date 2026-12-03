@@ -47,7 +47,7 @@ PanelWindow {
     onSelChanged: grids.itemAt(tab)?.positionViewAtIndex(sel, GridView.Contain)
     onVisibleChanged: if (visible) input.forceActiveFocus()
 
-    visible: t > 0
+    visible: t > 0.06 // снимаем до нуля: иначе на хвосте фейда гаснет blur и проступают силуэты
     anchors { left: true; right: true; top: true; bottom: true }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
