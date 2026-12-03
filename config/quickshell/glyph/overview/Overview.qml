@@ -73,6 +73,17 @@ PanelWindow {
     Timer { id: refresh; interval: 60; onTriggered: Hyprland.refreshToplevels() }
 
     // ---- tiles: up to five in a row at 300 × 169 (16:9) on the 1920 × 1080 canvas, as many rows as needed ----
+    // Lucent: стеклянные плитки и подложка — та же механика, что у панелей (GlassWall + Glass, часть "panels")
+    readonly property real screenW: (screen?.width ?? 1920) / Theme.s
+    readonly property real screenH: (screen?.height ?? 1080) / Theme.s
+    GlassWall {
+        id: ovGlass
+        active: Theme.isGlass("panels") && root.visible
+        screenName: root.screen?.name ?? ""
+        screenW: root.screenW
+        screenH: root.screenH
+    }
+
     readonly property real tw: 300
     readonly property real th: 169
     readonly property real gap: 30
@@ -103,10 +114,22 @@ PanelWindow {
     // windows on workspaces past the limit (it was lowered) — not visible on the tiles, we say how many
     readonly property int away: 0
 
-    Rectangle {
+    // подложка: без стекла — плотный Theme.bg (яркие окна за ним отвлекали); со стеклом — матовая стена обоев,
+    // живые окна под ней не просвечивают, видна только размытая стена
+    Item {
         anchors.fill: parent
-        color: Theme.bg
-        opacity: root.t // solid, like Prefs: bright windows showing through were distracting
+        opacity: root.t
+        Rectangle { anchors.fill: parent; color: Theme.bg; visible: !ovGlass.ready }
+        Glass {
+            wall: ovGlass
+            part: "panels"
+            rad: 0
+            rx: 0
+            ry: 0
+            sw: root.screenW
+            sh: root.screenH
+            visible: ovGlass.ready
+        }
         MouseArea { anchors.fill: parent; onClicked: root.close() }
     }
 
@@ -166,9 +189,10 @@ PanelWindow {
                 Rectangle {
                     anchors.fill: parent
                     radius: Theme.corner(22)
-                    color: Theme.s1
-                    border { width: tile.cur || tile.hot ? 2 : 1; color: tile.cur ? Theme.fg : tile.hot ? Theme.grey : Theme.s2 }
+                    color: ovGlass.ready ? "transparent" : Theme.surf("panels")
+                    border { width: tile.cur || tile.hot ? 2 : ovGlass.ready ? 0 : 1; color: tile.cur ? Theme.fg : tile.hot ? Theme.grey : Theme.rim("panels") }
                     Behavior on border.color { ColorAnimation { duration: Theme.t } }
+                    Glass { wall: ovGlass; part: "panels"; rad: Theme.corner(22); rx: tile.x; ry: tile.y; sw: root.screenW; sh: root.screenH }
                     // an empty tile — a field of dots, like the screen in DISPLAY
                     Image {
                         anchors { fill: parent; margins: 12 }
@@ -204,8 +228,9 @@ PanelWindow {
                 Rectangle {
                     anchors.fill: parent
                     radius: Theme.corner(16)
-                    color: Theme.s1
-                    border { width: stage.drop === stile.i ? 2 : 1; color: stage.drop === stile.i ? Theme.grey : Theme.s2 }
+                    color: ovGlass.ready ? "transparent" : Theme.surf("panels")
+                    border { width: stage.drop === stile.i ? 2 : ovGlass.ready ? 0 : 1; color: stage.drop === stile.i ? Theme.grey : Theme.rim("panels") }
+                    Glass { wall: ovGlass; part: "panels"; rad: Theme.corner(16); rx: stile.x; ry: stile.y; sw: root.screenW; sh: root.screenH }
                 }
                 Lb { y: parent.height + 8; text: `${stile.modelData} · ${stile.count ? stile.count + " open" : "empty"}`; px: 10 }
                 TapHandler { onTapped: { const name = stile.modelData; root.dismissAnd(function() { Hyprland.dispatch(`hl.dsp.workspace.toggle_special("${name}")`); }); } }
