@@ -24,8 +24,7 @@ PanelWindow {
         tAnim.stop();
         tAnim.to = onAnim ? 1 : 0;
         tAnim.duration = onAnim ? Theme.t : 160;
-        // выход — InOutCubic: плавный разгон и мягкий финиш (конец не «обрывается»); вход — glide
-        tAnim.easing.type = onAnim ? Easing.BezierSpline : Easing.InOutCubic;
+        tAnim.easing.type = onAnim ? Easing.BezierSpline : Easing.InCubic;
         if (onAnim) tAnim.easing.bezierCurve = Theme.glide;
         tAnim.start();
     }
