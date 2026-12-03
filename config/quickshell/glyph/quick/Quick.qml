@@ -60,7 +60,7 @@ PanelWindow {
         anchors.fill: parent
         color: "#000000"
         // real blur: затемнение на весь экран дало бы непрозрачные пиксели и компоновщик блюрил бы всё; в baked — как в Lucent
-        opacity: Theme.isGlass("quick") ? (Theme.state.realGlass ? 0 : 0.25) : 0.35 * root.t
+        opacity: Theme.isGlass("quick") ? (Theme.state.realGlass ? 0 : 0.25 * root.t) : 0.35 * root.t
         MouseArea { anchors.fill: parent; onClicked: root.close() }
     }
 
