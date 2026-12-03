@@ -89,7 +89,9 @@ ShellRoot {
         Rules.night();
         Rules.idle();
         Theme.syncRealGlass(); // state → файл гипр-правил blur согласованы в т.ч. после смены состояния не через Prefs
+        glassSettle.restart(); // стартовый reload может опередить подписку на события hypr — наложить тему ещё раз
     }
+    Timer { id: glassSettle; interval: 600; onTriggered: shell.hypr() }
     // то, что живёт в конфиге hypr. Он перечитывает его сам: сохранили любой файл hypr (ссылки живые — и git pull, и смена
     // ветки), hyprctl reload — и возвращает умолчания variables.lua: рамки demonshot, монитор, ввод, анимации. Накладываем
     // своё заново. hyprctl eval configreloaded не шлёт — петли нет. Ночник и hypridle — свои процессы, reload их не трогает
