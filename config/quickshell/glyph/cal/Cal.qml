@@ -18,8 +18,8 @@ PanelWindow {
     onOpenChanged: { if (open) shift = 0; tween(root.open); }
 
     property real t: 0
-    property real fadeOut: 1 // альфа закрытия: фронт-лоад OutCubic — снятие слоя происходит почти невидимо
-    // вход — прежний glide (350 мс); выход — 160 мс InCubic с разгоном к концу
+    // вход — прежний glide (350 мс); выход — 160 мс OutCubic с разгоном к концу: хвост glide «замирал»,
+    // и панель пропадала рывком последним кадром
     function tween(onAnim) {
         tAnim.stop();
         tAnim.to = onAnim ? 1 : 0;
@@ -27,12 +27,8 @@ PanelWindow {
         tAnim.easing.type = onAnim ? Easing.BezierSpline : Easing.InCubic;
         if (onAnim) tAnim.easing.bezierCurve = Theme.glide;
         tAnim.start();
-        fadeT.stop();
-        if (onAnim) root.fadeOut = 1;
-        else { fadeT.to = 0; fadeT.start(); }
     }
     NumberAnimation { id: tAnim; target: root; property: "t" }
-    NumberAnimation { id: fadeT; target: root; property: "fadeOut"; duration: 160; easing.type: Easing.OutCubic }
 
 
     visible: t > 0.01 // окно снимаем в самом конце анимации: blur живёт до нуля (ignore_alpha 0.001) — силуэтов нет и фейд не обрывается
@@ -71,13 +67,11 @@ PanelWindow {
             // внутренний край пилюли (зазор + толщина) и ещё зазор, выезжает от бара; поперёк — по центру, где часы
             readonly property real off: Theme.barSpan + Theme.barGap - 24 * (1 - root.t)
             readonly property bool onTop: Theme.state.barAt === "top"
-            // влево/вверх уезжать нельзя — край панели уже у бара, любой слайд заходит в его зону;
-            // cal растворяется на месте (фронт-лоад альфы), снятие слоя при ~1% невидимо
             x: onTop ? (parent.width - width) / 2 : off
             y: onTop ? off : (parent.height - height) / 2
             width: 440
             height: col.height + 52
-            opacity: root.open ? root.t : root.fadeOut
+            opacity: root.t
             radius: Theme.corner(36)
             color: calGlass.ready ? "transparent" : Theme.surf("panels")
             border { width: calGlass.ready ? 0 : 1; color: Theme.rim("panels") }
