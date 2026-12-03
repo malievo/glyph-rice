@@ -88,6 +88,7 @@ ShellRoot {
         if (Theme.state.paint) Theme.apps(); // rice start ставит ссылки на term/ — цвет надо вернуть
         Rules.night();
         Rules.idle();
+        Theme.syncRealGlass(); // state → файл гипр-правил blur согласованы в т.ч. после смены состояния не через Prefs
     }
     // то, что живёт в конфиге hypr. Он перечитывает его сам: сохранили любой файл hypr (ссылки живые — и git pull, и смена
     // ветки), hyprctl reload — и возвращает умолчания variables.lua: рамки demonshot, монитор, ввод, анимации. Накладываем

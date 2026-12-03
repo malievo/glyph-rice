@@ -247,6 +247,7 @@ Singleton {
             property int corners: 100      // углы панелей шелла, % от своих; круги остаются кругами (Theme.corner)
             property var glass: ({})       // прозрачность Lucent по элементам: { bar, deck, widgets, term, quick, panels, island }
             property int glassAlpha: 55    // сила прозрачности Lucent, % (15..85; чем больше, тем прозрачнее)
+            property bool realGlass: true  // real-glass: панели блюрят реальный кадр под собой (компоновщик); иначе запечённые обои
             property bool edges: true      // Glyph-полосы по краям (громкость/яркость, вспышки, прогресс)
             property int briSteps: 20      // яркость с клавиш: делений на шкалу, 40/20/10 — шаг 2.5/5/10 %
             property bool quickHover: true // быстрые настройки по наведению на правый край
@@ -295,6 +296,24 @@ Singleton {
 
     // kitty подключает этот файл после своих цветов (include в kitty.conf); demonshot пишет туда же свою палитру
     FileView { id: kitty; path: Quickshell.env("HOME") + "/.config/demonshot/kitty.conf"; printErrors: false }
+
+    // real-glass: гипр-правила blur живут в state-файле (rules.lua подключает его при reload);
+    // переключатель в Prefs пишет файл и просит hyprctl reload. Нет файла (первый старт) — создать и применить
+    FileView {
+        id: realGlassFile
+        path: Quickshell.env("HOME") + "/.local/state/rice/realglass.lua"
+        printErrors: false
+    }
+    function realGlassLua() {
+        return Theme.state.realGlass
+            ? '-- real-glass: настоящий blur кадра под панелями; файл пишет Theme.syncRealGlass, не править руками\n'
+              + 'hl.layer_rule({ match = { namespace = "glyph-(bar|deck|launcher|cal|clip|note|vpn|charms|buds|quick|island)" }, blur = true, blur_popups = true, ignore_alpha = 0.02 })\n'
+            : '-- real-glass выключен: панели на запечённой текстуре обоев\n';
+    }
+    function syncRealGlass() {
+        realGlassFile.setText(realGlassLua());
+        Quickshell.execDetached(["hyprctl", "reload"]);
+    }
     // 16 ANSI из концепта: пастель только терминалу. Светлая тема их переставляет (make)
     readonly property var ansi: ["#0E0E0E", "#D71921", "#9BB59A", "#D9C38A", "#8EA3C2", "#B79BC2", "#8FB8B8", "#C9C9C9",
                                  "#4A4A4A", "#F0434B", "#B5CCB4", "#E8D6A8", "#AABBD4", "#CDB6D6", "#ABCDCD", "#F2F2F2"]

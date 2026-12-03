@@ -11,7 +11,7 @@ Item {
 
     required property var wall // GlassWall того же окна
     property string part: ""
-    property bool baked: part === "widgets"
+    property bool baked: part === "widgets" || !Theme.state.realGlass
     property real rad: 0
     property real rx: 0
     property real ry: 0

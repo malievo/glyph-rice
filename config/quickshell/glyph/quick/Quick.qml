@@ -59,8 +59,8 @@ PanelWindow {
     Rectangle {
         anchors.fill: parent
         color: "#000000"
-        // real-glass: без полноэкранного затемнения — иначе компоновщик блюрит весь кадр (это непрозрачные пиксели)
-        opacity: Theme.isGlass("quick") ? 0 : 0.35 * root.t
+        // real blur: затемнение на весь экран дало бы непрозрачные пиксели и компоновщик блюрил бы всё; в baked — как в Lucent
+        opacity: Theme.isGlass("quick") ? (Theme.state.realGlass ? 0 : 0.25) : 0.35 * root.t
         MouseArea { anchors.fill: parent; onClicked: root.close() }
     }
 

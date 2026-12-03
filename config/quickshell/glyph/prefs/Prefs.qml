@@ -819,12 +819,13 @@ PanelWindow {
                 ["Transparent quick settings", lucentQuick, "lucent glass быстрые настройки"],
                 ["Transparent panels", lucentPanels, "lucent glass launcher calendar clipboard notes vpn overview прозрачные панели"],
                 ["Transparent island", lucentIsland, "lucent glass notifications osd buds прозрачный остров уведомления"],
-                ["Glass strength", glassDial, "lucent transparency opacity сила прозрачности стекло"]
+                ["Glass strength", glassDial, "lucent transparency opacity сила прозрачности стекло"],
+                ["Real blur", lucentReal, "real glass compositor transparency under panel настоящая прозрачность блюр под панелью"]
             ]
             readonly property int glassCount: Theme.glassParts.filter(k => Theme.isGlass(k)).length
             // живой уровень прозрачности для миниатюры (пока крутят кольцо — без записи в glyph.json на каждый шаг)
             readonly property real previewAlpha: Theme.glassFillAlpha(glassDial.v)
-            caption: `look · the home screen, live${glassCount ? ` · lucent ${glassCount}/${Theme.glassParts.length} · ${Math.round(glassDial.v)} %` : ""}`
+            caption: `look · the home screen, live${glassCount ? ` · lucent ${glassCount}/${Theme.glassParts.length} · ${Math.round(glassDial.v)} %${Theme.state.realGlass ? " · real" : ""}` : ""}`
             property bool dim: false // двоеточие погасло
             Timer { running: look.visible && root.visible && Theme.state.blink; interval: 500; repeat: true; onTriggered: look.dim = !look.dim }
 
@@ -1005,6 +1006,15 @@ PanelWindow {
                         Toggle { id: lucentQuick; width: 181; text: "quick"; on: Theme.isGlass("quick"); onFlip: Theme.setGlass("quick", !on) }
                         Toggle { id: lucentPanels; width: 181; text: "panels"; on: Theme.isGlass("panels"); onFlip: Theme.setGlass("panels", !on) }
                         Toggle { id: lucentIsland; width: 181; text: "island"; on: Theme.isGlass("island"); onFlip: Theme.setGlass("island", !on) }
+                    }
+
+                    // настоящий blur: компоновщик размывает кадр под панелями; выкл — запечённые обои (Lucent как был)
+                    Toggle {
+                        id: lucentReal
+                        width: 380
+                        text: "real blur · under the panel"
+                        on: Theme.state.realGlass
+                        onFlip: { Theme.state.realGlass = !on; Theme.syncRealGlass(); }
                     }
                 }
 
