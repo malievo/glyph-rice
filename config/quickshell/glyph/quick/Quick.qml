@@ -38,8 +38,9 @@ PanelWindow {
     Timer { interval: 500; running: root.open && root.peeked && seen.hovered && !keep.hovered && !edge.hovered; onTriggered: root.close() }
 
     property real t: 0
-    // вход — прежний glide (350 мс); выход — 160 мс OutCubic с разгоном к концу: хвост glide «замирал»,
-    // и панель пропадала рывком последним кадром
+    property real outX: 0 // 0..1 — выезд за правый край при закрытии, как deck за нижний
+    // вход — прежний glide (350 мс); выход — 160 мс InCubic с разгоном к концу, и панель целиком уезжает
+    // за край: снятие слоя происходит уже за экраном, поэтому фейд не обрывается рывком
     function tween(onAnim) {
         tAnim.stop();
         tAnim.to = onAnim ? 1 : 0;
@@ -47,8 +48,12 @@ PanelWindow {
         tAnim.easing.type = onAnim ? Easing.BezierSpline : Easing.InCubic;
         if (onAnim) tAnim.easing.bezierCurve = Theme.glide;
         tAnim.start();
+        outT.stop();
+        if (onAnim) root.outX = 0;
+        else { outT.to = 1; outT.start(); }
     }
     NumberAnimation { id: tAnim; target: root; property: "t" }
+    NumberAnimation { id: outT; target: root; property: "outX"; duration: 160; easing.type: Easing.InCubic }
 
 
     // 0.06 — снять слой ещё до нуля: иначе на последних процентах прозрачности blur гаснет по порогу
@@ -96,7 +101,7 @@ PanelWindow {
             HoverHandler { id: keep }
             Rectangle {
                 id: panel
-                anchors { right: parent.right; rightMargin: 14 - 24 * (1 - root.t); bottom: parent.bottom; bottomMargin: 14 }
+                anchors { right: parent.right; rightMargin: 14 - 24 * (1 - root.t) - root.outX * (width + 60); bottom: parent.bottom; bottomMargin: 14 }
                 width: 470
                 height: col.height + 44
                 opacity: root.t
