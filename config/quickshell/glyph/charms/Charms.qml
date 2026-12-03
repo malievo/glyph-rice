@@ -57,7 +57,7 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.isGlass("panels") ? Theme.fade(Theme.bg, 0.42) : Theme.scrim
+        color: Theme.isGlass("panels") ? "transparent" : Theme.scrim
         opacity: root.t
         MouseArea { anchors.fill: parent; onClicked: root.close() }
     }

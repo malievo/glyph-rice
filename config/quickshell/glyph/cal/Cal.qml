@@ -36,7 +36,8 @@ PanelWindow {
     Rectangle {
         anchors.fill: parent
         color: "#000000"
-        opacity: (Theme.isGlass("panels") ? 0.25 : 0.35) * root.t
+        // real-glass: без полноэкранного затемнения — иначе компоновщик блюрит весь кадр
+        opacity: Theme.isGlass("panels") ? 0 : 0.35 * root.t
         MouseArea { anchors.fill: parent; onClicked: root.close() }
     }
 
