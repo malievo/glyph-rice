@@ -19,6 +19,7 @@ PanelWindow {
 
     property real t: 0
     property real outX: 0 // 0..1 — выезд за край (к бару) при закрытии, как deck: снятие слоя уже за экраном
+    property real fadeOut: 1 // альфа закрытия: гаснет быстрее слайда (OutCubic), чтобы бар пересекался почти незримо
     // вход — прежний glide (350 мс); выход — 160 мс InCubic с разгоном к концу
     function tween(onAnim) {
         tAnim.stop();
@@ -30,9 +31,13 @@ PanelWindow {
         outT.stop();
         if (onAnim) root.outX = 0;
         else { outT.to = 1; outT.start(); }
+        fadeT.stop();
+        if (onAnim) root.fadeOut = 1;
+        else { fadeT.to = 0; fadeT.start(); }
     }
     NumberAnimation { id: tAnim; target: root; property: "t" }
     NumberAnimation { id: outT; target: root; property: "outX"; duration: 160; easing.type: Easing.InCubic }
+    NumberAnimation { id: fadeT; target: root; property: "fadeOut"; duration: 160; easing.type: Easing.OutCubic }
 
 
     visible: t > 0.01 // окно снимаем в самом конце анимации: blur живёт до нуля (ignore_alpha 0.001) — силуэтов нет и фейд не обрывается
@@ -77,7 +82,7 @@ PanelWindow {
             y: onTop ? off - root.outX * (height + off + 20) : (parent.height - height) / 2
             width: 440
             height: col.height + 52
-            opacity: root.t
+            opacity: root.open ? root.t : root.fadeOut
             radius: Theme.corner(36)
             color: calGlass.ready ? "transparent" : Theme.surf("panels")
             border { width: calGlass.ready ? 0 : 1; color: Theme.rim("panels") }
