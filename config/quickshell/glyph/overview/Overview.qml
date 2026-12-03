@@ -123,6 +123,7 @@ PanelWindow {
         Glass {
             wall: ovGlass
             part: "panels"
+            baked: true // обзор на весь экран — остаётся на запечённой текстуре, как в Lucent
             rad: 0
             rx: 0
             ry: 0
@@ -192,7 +193,7 @@ PanelWindow {
                     color: ovGlass.ready ? "transparent" : Theme.surf("panels")
                     border { width: tile.cur || tile.hot ? 2 : ovGlass.ready ? 0 : 1; color: tile.cur ? Theme.fg : tile.hot ? Theme.grey : Theme.rim("panels") }
                     Behavior on border.color { ColorAnimation { duration: Theme.t } }
-                    Glass { wall: ovGlass; part: "panels"; rad: Theme.corner(22); rx: tile.x; ry: tile.y; sw: root.screenW; sh: root.screenH }
+                    Glass { wall: ovGlass; part: "panels"; baked: true; rad: Theme.corner(22); rx: tile.x; ry: tile.y; sw: root.screenW; sh: root.screenH }
                     // an empty tile — a field of dots, like the screen in DISPLAY
                     Image {
                         anchors { fill: parent; margins: 12 }
@@ -230,7 +231,7 @@ PanelWindow {
                     radius: Theme.corner(16)
                     color: ovGlass.ready ? "transparent" : Theme.surf("panels")
                     border { width: stage.drop === stile.i ? 2 : ovGlass.ready ? 0 : 1; color: stage.drop === stile.i ? Theme.grey : Theme.rim("panels") }
-                    Glass { wall: ovGlass; part: "panels"; rad: Theme.corner(16); rx: stile.x; ry: stile.y; sw: root.screenW; sh: root.screenH }
+                    Glass { wall: ovGlass; part: "panels"; baked: true; rad: Theme.corner(16); rx: stile.x; ry: stile.y; sw: root.screenW; sh: root.screenH }
                 }
                 Lb { y: parent.height + 8; text: `${stile.modelData} · ${stile.count ? stile.count + " open" : "empty"}`; px: 10 }
                 TapHandler { onTapped: { const name = stile.modelData; root.dismissAnd(function() { Hyprland.dispatch(`hl.dsp.workspace.toggle_special("${name}")`); }); } }

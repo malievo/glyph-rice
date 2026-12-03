@@ -1,13 +1,17 @@
 import QtQuick
 import qs
 
-// подложка матового стекла Nothing OS 5 (Lucent) из закэшированной текстуры GlassWall.
-// Повторяет форму родительского Rectangle (rad) и подхватывает wallLook/wallBright, тонировку и 1px кромку
+// стекло панелей. real-glass (эксперимент): поверхность полупрозрачная, а за ней по-настоящему
+// размывает компоновщик (layerrule blur в rules.lua) — видно то, что реально лежит под панелью:
+// окна, обои. tint/rx/ry/sw/sh сохранены ради совместимости с вызовами;
+// baked — запечённая текстура обоев как в Lucent (дом и обзор: они на весь экран, blur всего
+// кадра дорог, а под домом всегда только обои).
 Item {
     id: root
 
     required property var wall // GlassWall того же окна
     property string part: ""
+    property bool baked: part === "widgets"
     property real rad: 0
     property real rx: 0
     property real ry: 0
@@ -22,8 +26,18 @@ Item {
     z: -1
     visible: !!wall && wall.ready
 
+    // настоящее стекло: полупрозрачная заливка + кромка, blur позади делает Hyprland
+    Rectangle {
+        anchors.fill: parent
+        visible: !root.baked
+        radius: root.rad
+        color: root.tint
+        border { width: 1; color: root.rim }
+    }
+
     ShaderEffect {
         anchors.fill: parent
+        visible: root.baked
         readonly property var src: root.wall.source
         readonly property size size: Qt.size(width, height)
         readonly property vector4d uvRect: Qt.vector4d(

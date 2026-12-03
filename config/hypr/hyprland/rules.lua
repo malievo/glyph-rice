@@ -137,3 +137,6 @@ hl.layer_rule({ match = { namespace = "demonshot-.*" }, no_anim = true })
 -- меню питания своей анимации нет — мягкий fade
 hl.layer_rule({ match = { namespace = "glyph-power" }, animation = "fade" })
 hl.layer_rule({ match = { namespace = "glyph-(launcher|edge|island|buds|quick|home|bar|caffeine|shot|clip|charms|vpn|deck|deck-hot|prefs|hot|cal|wall|back|note)" }, no_anim = true })
+-- real-glass (ветка-эксперимент): настоящий blur под панелями — компоновщик размывает реальный кадр
+-- (окна, обои), а не запечённую копию обоев. Дом и обзор сюда не входят: полный экран — дорого
+hl.layer_rule({ match = { namespace = "glyph-(bar|deck|launcher|cal|clip|note|vpn|charms|buds|quick|island)" }, blur = true, blur_popups = true, ignore_alpha = 0.02 })
