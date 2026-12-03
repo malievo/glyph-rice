@@ -18,8 +18,7 @@ PanelWindow {
     onOpenChanged: { if (open) shift = 0; tween(root.open); }
 
     property real t: 0
-    property real outX: 0 // 0..1 — выезд за край (к бару) при закрытии, как deck: снятие слоя уже за экраном
-    property real fadeOut: 1 // альфа закрытия: гаснет быстрее слайда (OutCubic), чтобы бар пересекался почти незримо
+    property real fadeOut: 1 // альфа закрытия: фронт-лоад OutCubic — снятие слоя происходит почти невидимо
     // вход — прежний glide (350 мс); выход — 160 мс InCubic с разгоном к концу
     function tween(onAnim) {
         tAnim.stop();
@@ -28,15 +27,11 @@ PanelWindow {
         tAnim.easing.type = onAnim ? Easing.BezierSpline : Easing.InCubic;
         if (onAnim) tAnim.easing.bezierCurve = Theme.glide;
         tAnim.start();
-        outT.stop();
-        if (onAnim) root.outX = 0;
-        else { outT.to = 1; outT.start(); }
         fadeT.stop();
         if (onAnim) root.fadeOut = 1;
         else { fadeT.to = 0; fadeT.start(); }
     }
     NumberAnimation { id: tAnim; target: root; property: "t" }
-    NumberAnimation { id: outT; target: root; property: "outX"; duration: 160; easing.type: Easing.InCubic }
     NumberAnimation { id: fadeT; target: root; property: "fadeOut"; duration: 160; easing.type: Easing.OutCubic }
 
 
@@ -76,10 +71,10 @@ PanelWindow {
             // внутренний край пилюли (зазор + толщина) и ещё зазор, выезжает от бара; поперёк — по центру, где часы
             readonly property real off: Theme.barSpan + Theme.barGap - 24 * (1 - root.t)
             readonly property bool onTop: Theme.state.barAt === "top"
-            // закрытие — в ту же сторону, что и открытие: сбоку уходит влево (к бару и за край),
-            // сверху — вверх; никаких смен направления
-            x: onTop ? (parent.width - width) / 2 : off - root.outX * (width + off + 20)
-            y: onTop ? off - root.outX * (height + off + 20) : (parent.height - height) / 2
+            // влево/вверх уезжать нельзя — край панели уже у бара, любой слайд заходит в его зону;
+            // cal растворяется на месте (фронт-лоад альфы), снятие слоя при ~1% невидимо
+            x: onTop ? (parent.width - width) / 2 : off
+            y: onTop ? off : (parent.height - height) / 2
             width: 440
             height: col.height + 52
             opacity: root.open ? root.t : root.fadeOut
