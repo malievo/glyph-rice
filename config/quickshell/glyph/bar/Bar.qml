@@ -67,9 +67,25 @@ PanelWindow {
     Behavior on deskOn { NumberAnimation { duration: root.deskOn ? 150 : 250; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
     Timer { running: true; interval: 1500; onTriggered: root.deskArmed = true }
     Timer { id: deskT; interval: 900; onTriggered: root.deskOn = 0 }
-    onActiveChanged: {
-        // чип — замена точек бара: видимый бар и так показывает столы (иначе он просвечивает под стеклом)
-        if (!root.deskArmed || root.shown || Hyprland.focusedMonitor?.name !== root.screen?.name) return;
+    // видимый → скрытый в переходе: решаем сразу по raw-событию workspace и кэшу геометрии окон —
+    // IPC (active/hasFullscreen) отстаёт на ~0.4 с, бар за это время уже уезжает, а wanted падает поздно
+    function deskHides(wsId) {
+        if (!root.auto) return false;
+        const wsWins = Hyprland.toplevels.values.filter(t => t.workspace?.id === wsId);
+        if (root.mode === "hidden" || !Sys.smartOK) return wsWins.length > 0;
+        const tl = wsWins.filter(t => !(t.lastIpcObject?.floating ?? false));
+        if (tl.length !== 1) return tl.length > 1;
+        const t = tl[0];
+        if ((t.lastIpcObject?.fullscreen ?? 0) > 0 || (t.wayland?.fullscreen ?? false)) return true;
+        const w = root.normal[t.address] ?? root.geo[t.address] ?? t.lastIpcObject?.size?.[0] ?? 0;
+        return w >= 0.9 * (root.screen?.width ?? 1920) * (root.screen?.devicePixelRatio ?? 1);
+    }
+    function maybeDeskFlash() {
+        if (deskHides(Hyprland.focusedWorkspace?.id ?? root.active)) deskFlash();
+    }
+    onActiveChanged: { if (!root.shown) deskFlash(); else maybeDeskFlash(); }
+    function deskFlash() {
+        if (!root.deskArmed || Hyprland.focusedMonitor?.name !== root.screen?.name) return;
         root.deskOn = 1;
         deskT.restart();
     }
@@ -85,11 +101,7 @@ PanelWindow {
         return (m[n] ?? (n.length > 6 ? n.slice(0, 6) : n)).toUpperCase();
     }
     function syncSpecial() { const n = (mon?.lastIpcObject?.specialWorkspace?.name ?? "").replace(/^special:/, ""); if (n !== root.specialWs) root.specialWs = n; }
-    onIsSpecialChanged: {
-        if (root.isSpecial || root.shown || !root.deskArmed || Hyprland.focusedMonitor?.name !== root.screen?.name) return;
-        root.deskOn = 1;
-        deskT.restart();
-    }
+    onIsSpecialChanged: if (!root.isSpecial && !root.shown) deskFlash()
     Connections {
         target: Hyprland
         function onRawEvent(e) {
@@ -101,7 +113,8 @@ PanelWindow {
     }
     // чип при скрытом баре: спец-стол — постоянный, обычный — по таймеру вспышки
     property real wsChip: (root.isSpecial && !root.shown) ? 1 : root.deskOn
-    Behavior on wsChip { NumberAnimation { duration: root.shown ? 0 : (root.wsChip ? 150 : 250); easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+    // появляется мгновенно в момент ухода бара (фейд 150 съедал ощущение «в этот же момент»), гаснет плавно
+    Behavior on wsChip { NumberAnimation { duration: root.wsChip ? 0 : (root.shown ? 0 : 250); easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
 
     // ---- автоскрытие (Theme.state.barMode): always — как обычно, с местом под бар; hidden — прячется, когда на этом
     // столе есть окна; smart — когда лента заполнена (fullscreen/maximized, колонка во всю ширину или две плитки).
@@ -120,6 +133,8 @@ PanelWindow {
         function onRawEvent(e) {
             const n = e.name;
             if (n === "openwindow" || n === "closewindow" || n === "movewindow" || n === "movewindowv2") wsRefresh.restart();
+            // смена стола приходит raw-событием раньше, чем обновится IPC-модель (active/hasFullscreen)
+            else if (n === "workspacev2" || n === "workspace") maybeDeskFlash();
         }
     }
     readonly property var tiles: root.wins.filter(t => !(t.lastIpcObject?.floating ?? false))
@@ -213,6 +228,10 @@ PanelWindow {
             hideT.stop();
         } else if (root.hovered) root.peeking = true;
         else if (root.peeking) hideT.restart();
+        // бар уходит с этого стола (большое окно открылось/фулскрин или пришли на стол без места под бар) —
+        // чип подхватывает точки в тот же момент, пока пилюля ещё уезжает. Именно здесь, а не в onActiveChanged:
+        // тот в переходе «видимый → скрытый» видит ещё старое состояние (гонка) и не срабатывает
+        if (!root.wanted) deskFlash();
     }
     Timer { id: holdT; interval: Theme.state.barHoldMs; onTriggered: if (root.hovered && !root.wanted) root.peeking = true }
     Timer { id: hideT; interval: 300; onTriggered: root.peeking = false }
@@ -581,7 +600,7 @@ PanelWindow {
 
         Rectangle {
             id: wsFlash
-            z: -1
+            z: 1 // над пилюлей: чип виден в момент, когда бар начинает уезжать, а не после (под стеклом его не видно)
             visible: root.wsChip > 0
             opacity: root.wsChip
             x: root.vert ? (parent.width - width) / 2 : 76
