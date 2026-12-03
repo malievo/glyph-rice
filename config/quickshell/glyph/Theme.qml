@@ -311,10 +311,15 @@ Singleton {
         id: glassSync
         interval: 150
         onTriggered: {
-            // содержимое без одинарных кавычек — кладём в sh как есть, printf + reload без гонки
+            // содержимое без одинарных кавычек — кладём в sh как есть, printf + reload без гонки.
+            // hyprctl reload уводит курсор в угол — запоминаем позицию и возвращаем после перезагрузки конфига
             const payload = Theme.realGlassLua().split("\n").join("' '");
-            Quickshell.execDetached(["sh", "-c",
-                "printf '%s\\n' '" + payload + "' > \"$HOME/.local/state/rice/realglass.lua\" && hyprctl reload"]);
+            const script = "pos=$(hyprctl cursorpos); "
+                + "printf '%s\\n' '" + payload + "' > \"$HOME/.local/state/rice/realglass.lua\"; "
+                + "hyprctl reload; sleep 0.15; "
+                + "x=${pos%%,*}; y=${pos##* }; "
+                + "hyprctl dispatch \"hl.dsp.cursor.move({ x = $x, y = $y })\" >/dev/null 2>&1";
+            Quickshell.execDetached(["sh", "-c", script]);
         }
     }
     // 16 ANSI из концепта: пастель только терминалу. Светлая тема их переставляет (make)
