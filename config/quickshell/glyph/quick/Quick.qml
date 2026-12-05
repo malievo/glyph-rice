@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Bluetooth
 import Quickshell.Networking
 import Quickshell.Services.Notifications
@@ -53,6 +54,24 @@ PanelWindow {
         else { outT.to = 1; outT.start(); }
     }
     NumberAnimation { id: tAnim; target: root; property: "t" }
+
+    // авто-контраст real-glass: пока панель открыта — раз в 0.4 с меряем яркость фона РЯДОМ с панелью
+    // (слева: там то же окно/обои, но не наши пиксели — иначе петля через собственный тинт и мигание),
+    // Theme.state.glassLum делает тинт плотнее на светлом фоне
+    readonly property var lumRegion: {
+        const sc = root.screen, s = Theme.s;
+        if (!sc) return ["0", "0", "1", "1"];
+        return [String(Math.round(sc.x + sc.width - 846 * s)),
+                String(Math.round(sc.y + sc.height - 600 * s)),
+                String(Math.round(180 * s)), String(Math.round(520 * s))];
+    }
+    Process {
+        id: lum
+        running: root.open && Theme.state.realGlass && Theme.isGlass("quick")
+        command: ["sh", Quickshell.env("HOME") + "/.config/quickshell/glyph/services/glass-lum.sh",
+                  root.lumRegion[0], root.lumRegion[1], root.lumRegion[2], root.lumRegion[3]]
+        stdout: SplitParser { onRead: l => { const v = parseInt(l); if (v >= 0) Theme.state.glassLum = v; } }
+    }
     NumberAnimation { id: outT; target: root; property: "outX"; duration: 160; easing.type: Easing.InCubic }
 
 

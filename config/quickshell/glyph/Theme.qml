@@ -169,8 +169,12 @@ Singleton {
         const t = Math.max(15, Math.min(85, v)) / 100;
         // В светлой теме белая вуаль из-за sRGB-гаммы глушит обои сильнее чёрной — держим её легче
         const a = light ? Math.max(0.10, (1 - t) * 0.65) : Math.max(0.14, 1 - t);
+        // авто-контраст: под панелью светло (окно/обои) — тинт плотнее, белый текст читается;
+        // петля замкнутая (сэмплер меряет уже композит), рампа плавная — сходится без мигания
+        const lum = Math.max(0, Math.min(255, st.glassLum));
+        const boost = (!st.realGlass || lum <= 90) ? 0 : Math.min(0.45, (lum - 90) * 0.0035);
         // без blur или без обоев чуть плотнее, чтобы текст читался поверх пёстрых окон
-        return f ? a : Math.min(0.88, a + 0.24);
+        return f ? Math.min(0.94, a + boost) : Math.min(0.95, a + 0.24 + boost * 0.7);
     }
     function glassTileAlpha(alpha, frosted) {
         const v = alpha === undefined ? st.glassAlpha : alpha;
@@ -249,6 +253,7 @@ Singleton {
             property var glass: ({})       // прозрачность Lucent по элементам: { bar, deck, widgets, term, quick, panels, island }
             property int glassAlpha: 55    // сила прозрачности Lucent, % (15..85; чем больше, тем прозрачнее)
             property bool realGlass: true  // real-glass: панели блюрят реальный кадр под собой (компоновщик); иначе запечённые обои
+            property int glassLum: 60      // средняя яркость под открытой glass-панелью 0..255 (сэмплер в quick/cal): авто-контраст тинта
             property bool edges: true      // Glyph-полосы по краям (громкость/яркость, вспышки, прогресс)
             property int briSteps: 20      // яркость с клавиш: делений на шкалу, 40/20/10 — шаг 2.5/5/10 %
             property bool quickHover: true // быстрые настройки по наведению на правый край
