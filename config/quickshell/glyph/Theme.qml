@@ -163,17 +163,14 @@ Singleton {
         if (on) for (const k of glassParts) g[k] = true;
         st.glass = g;
     }
-    function glassFillAlpha(alpha, frosted, part) {
+    function glassFillAlpha(alpha, frosted) {
         const v = alpha === undefined ? st.glassAlpha : alpha;
         const f = frosted === undefined ? (Rules.blurOn && !!wall) : frosted;
         const t = Math.max(15, Math.min(85, v)) / 100;
         // В светлой теме белая вуаль из-за sRGB-гаммы глушит обои сильнее чёрной — держим её легче
         const a = light ? Math.max(0.10, (1 - t) * 0.65) : Math.max(0.14, 1 - t);
-        // авто-контраст: под панелью светло (окно/обои) — тинт плотнее, белый текст читается;
-        // петля замкнутая (сэмплер меряет уже композит), рампа плавная — сходится без мигания
-        const boost = st.realGlass ? Math.max(0, Math.min(0.45, st.glassBoost?.[part ?? ""] ?? 0)) : 0;
         // без blur или без обоев чуть плотнее, чтобы текст читался поверх пёстрых окон
-        return f ? Math.min(0.94, a + boost) : Math.min(0.95, a + 0.24 + boost * 0.7);
+        return f ? a : Math.min(0.88, a + 0.24);
     }
     function glassTileAlpha(alpha, frosted) {
         const v = alpha === undefined ? st.glassAlpha : alpha;
@@ -182,7 +179,7 @@ Singleton {
         const a = light ? Math.max(0.14, (0.82 - t * 0.65) * 0.68) : Math.max(0.22, 0.82 - t * 0.65);
         return f ? a : Math.min(0.92, a + 0.18);
     }
-    function surf(part, frosted) { return isGlass(part) ? fade(s1, glassFillAlpha(undefined, frosted, part)) : s1; }
+    function surf(part, frosted) { return isGlass(part) ? fade(s1, glassFillAlpha(undefined, frosted)) : s1; }
     function tile(part, frosted) { return isGlass(part) ? fade(s2, glassTileAlpha(undefined, frosted)) : s2; }
     function rim(part) { return isGlass(part) ? fade(fg, light ? 0.14 : 0.16) : s2; }
     // радиус угла панели, плитки, пилюли — по настройке corners (prefs → WINDOWS → panels): 0 прямые, 100 как задумано
@@ -252,7 +249,6 @@ Singleton {
             property var glass: ({})       // прозрачность Lucent по элементам: { bar, deck, widgets, term, quick, panels, island }
             property int glassAlpha: 55    // сила прозрачности Lucent, % (15..85; чем больше, тем прозрачнее)
             property bool realGlass: true  // real-glass: панели блюрят реальный кадр под собой (компоновщик); иначе запечённые обои
-            property var glassBoost: ({})  // авто-контраст по элементам: {bar:0..0.45, quick:.., panels:.., deck:..} — сэмплеры в самих элементах
             property bool edges: true      // Glyph-полосы по краям (громкость/яркость, вспышки, прогресс)
             property int briSteps: 20      // яркость с клавиш: делений на шкалу, 40/20/10 — шаг 2.5/5/10 %
             property bool quickHover: true // быстрые настройки по наведению на правый край

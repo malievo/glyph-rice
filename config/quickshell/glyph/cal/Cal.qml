@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 import qs
 import qs.components
@@ -30,24 +29,6 @@ PanelWindow {
         tAnim.start();
     }
     NumberAnimation { id: tAnim; target: root; property: "t" }
-    // авто-контраст: яркость фона под элементом (25-й перцентиль блочных средних — белый контент не обманывает)
-    // шагами по 0.04 с мёртвой зоной [82..112]: монотонно, без петли и мигания
-    property real glassBoost: Theme.state.glassBoost?.["panels"] ?? 0
-    function tuneBoost(v) {
-        const b = root.glassBoost;
-        if (v > 95 && b < 0.45) root.glassBoost = Math.min(0.45, b + 0.08);
-        else if (v < 70 && b > 0) root.glassBoost = Math.max(0, b - 0.08);
-        else return;
-        const m = Object.assign({}, Theme.state.glassBoost); m["panels"] = root.glassBoost; Theme.state.glassBoost = m;
-    }
-    Process {
-        id: lumpanels
-        running: root.open && Theme.state.realGlass && Theme.isGlass("panels")
-        command: ["sh", Quickshell.env("HOME") + "/.config/quickshell/glyph/services/glass-lum.sh", "glyph-cal", "16"]
-        stdout: SplitParser { onRead: l => root.tuneBoost(parseInt(l)) }
-    }
-
-
 
 
     visible: t > 0.01 // окно снимаем в самом конце анимации: blur живёт до нуля (ignore_alpha 0.001) — силуэтов нет и фейд не обрывается
