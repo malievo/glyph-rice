@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs
@@ -84,6 +85,31 @@ Scope {
                 }
                 onOpenChanged: tween(open)
                 NumberAnimation { id: tAnim; target: win; property: "t" }
+                // авто-контраст: яркость фона под элементом (25-й перцентиль блочных средних — белый контент не обманывает)
+                // шагами по 0.04 с мёртвой зоной [82..112]: монотонно, без петли и мигания
+                property real glassBoost: Theme.state.glassBoost?.["deck"] ?? 0
+                readonly property var lumZone: {
+                    const sc = win.modelData;
+                    const s2 = Theme.s;
+                    if (!sc) return ["0", "0", "1", "1"];
+                    return [String(Math.round(sc.x + panel.x * s2)), String(Math.round(sc.y + panel.y * s2)),
+                            String(Math.round((panel.width - 16) * s2)), String(Math.round((panel.height - 16) * s2))];
+                }
+    function tuneBoost(v) {
+        const b = win.glassBoost;
+        if (v > 95 && b < 0.45) win.glassBoost = Math.min(0.45, b + 0.08);
+        else if (v < 70 && b > 0) win.glassBoost = Math.max(0, b - 0.08);
+        else return;
+        const m = Object.assign({}, Theme.state.glassBoost); m["deck"] = win.glassBoost; Theme.state.glassBoost = m;
+    }
+    Process {
+        id: lumdeck
+        running: win.visible && Theme.state.realGlass && Theme.isGlass("deck")
+        command: ["sh", Quickshell.env("HOME") + "/.config/quickshell/glyph/services/glass-lum.sh",
+                  win.lumZone[0], win.lumZone[1], win.lumZone[2], win.lumZone[3]]
+        stdout: SplitParser { onRead: l => win.tuneBoost(parseInt(l)) }
+    }
+
 
                 screen: s.modelData
                 visible: t > 0.01 // окно снимаем в самом конце анимации: blur живёт до нуля (ignore_alpha 0.001) — силуэтов нет и фейд не обрывается
