@@ -33,12 +33,6 @@ PanelWindow {
     // авто-контраст: яркость фона под элементом (25-й перцентиль блочных средних — белый контент не обманывает)
     // шагами по 0.04 с мёртвой зоной [82..112]: монотонно, без петли и мигания
     property real glassBoost: Theme.state.glassBoost?.["panels"] ?? 0
-    readonly property var lumZone: {
-        const sc = root.screen, s = Theme.s;
-        if (!sc) return ["0", "0", "1", "1"];
-        return [String(Math.round(sc.x + (panel.x + 12) * s)), String(Math.round(sc.y + (panel.y + 12) * s)),
-                String(Math.round((panel.width - 24) * s)), String(Math.round((panel.height - 24) * s))];
-    }
     function tuneBoost(v) {
         const b = root.glassBoost;
         if (v > 95 && b < 0.45) root.glassBoost = Math.min(0.45, b + 0.08);
@@ -48,9 +42,8 @@ PanelWindow {
     }
     Process {
         id: lumpanels
-        running: root.open && !panel.onTop && Theme.state.realGlass && Theme.isGlass("panels")
-        command: ["sh", Quickshell.env("HOME") + "/.config/quickshell/glyph/services/glass-lum.sh",
-                  root.lumZone[0], root.lumZone[1], root.lumZone[2], root.lumZone[3]]
+        running: root.open && Theme.state.realGlass && Theme.isGlass("panels")
+        command: ["sh", Quickshell.env("HOME") + "/.config/quickshell/glyph/services/glass-lum.sh", "glyph-cal", "16"]
         stdout: SplitParser { onRead: l => root.tuneBoost(parseInt(l)) }
     }
 
