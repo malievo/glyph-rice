@@ -150,7 +150,7 @@ Singleton {
 
     function fade(c, a) { return Qt.rgba(c.r, c.g, c.b, a); }
     // Lucent (Nothing OS 5): прозрачность отдельных элементов (bar, deck, widgets, term, quick, panels, island)
-    readonly property var glassParts: ["bar", "deck", "widgets", "term", "quick", "panels", "island"]
+    readonly property var glassParts: ["bar", "deck", "widgets", "term", "quick", "panels", "island", "chip"]
     function isGlass(part) { return !!(st.glass && st.glass[part]); }
     function setGlass(part, on) {
         const g = Object.assign({}, st.glass || {});

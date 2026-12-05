@@ -86,6 +86,8 @@ PanelWindow {
     onActiveChanged: { if (!root.shown) deskFlash(); else maybeDeskFlash(); }
     function deskFlash() {
         if (!root.deskArmed || Hyprland.focusedMonitor?.name !== root.screen?.name) return;
+        // бар принудительно выдвинут (win-меню, hover, питание) — точки и так на экране, чип не нужен
+        if (Sys.deckKeyed || root.peeking || Sys.barMenu || root.powOpen) return;
         root.deskOn = 1;
         deskT.restart();
     }
@@ -291,7 +293,7 @@ PanelWindow {
     readonly property real screenH: (root.screen?.height ?? 1080) / Theme.s
     GlassWall {
         id: barGlass
-        active: Theme.isGlass("bar") && root.visible
+        active: (Theme.isGlass("bar") || Theme.isGlass("chip")) && root.visible
         screenName: root.screen?.name ?? ""
         screenW: root.screenW
         screenH: root.screenH
@@ -608,8 +610,10 @@ PanelWindow {
             width: cluster.implicitWidth + 28
             height: cluster.implicitHeight + 28
             radius: Theme.corner(13)
-            color: Theme.s1
-            border { width: 1; color: Theme.s2 }
+            // стекло пилюли: real blur или запечённые обои — тумблер "desk pill" в Prefs → LOOK
+            color: Theme.isGlass("chip") && barGlass.ready ? "transparent" : Theme.surf("chip")
+            border { width: Theme.isGlass("chip") && barGlass.ready ? 0 : 1; color: Theme.rim("chip") }
+            Glass { wall: barGlass; part: "chip"; rad: Theme.corner(13); rx: wsFlash.x; ry: wsFlash.y; sw: root.screenW; sh: root.screenH }
             transform: Translate {
                 x: root.vert ? -(1 - root.wsChip) * 12 : 0
                 y: root.vert ? 0 : -(1 - root.wsChip) * 10

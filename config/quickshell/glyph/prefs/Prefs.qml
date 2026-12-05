@@ -819,6 +819,7 @@ PanelWindow {
                 ["Transparent quick settings", lucentQuick, "lucent glass быстрые настройки"],
                 ["Transparent panels", lucentPanels, "lucent glass launcher calendar clipboard notes vpn overview прозрачные панели"],
                 ["Transparent island", lucentIsland, "lucent glass notifications osd buds прозрачный остров уведомления"],
+                ["Glass desk pill", lucentChip, "lucent glass workspace pill точки столы чип прозрачность"],
                 ["Glass strength", glassDial, "lucent transparency opacity сила прозрачности стекло"],
                 ["Real blur", lucentReal, "real glass compositor transparency under panel настоящая прозрачность блюр под панелью"]
             ]
@@ -1006,6 +1007,7 @@ PanelWindow {
                         Toggle { id: lucentQuick; width: 181; text: "quick"; on: Theme.isGlass("quick"); onFlip: Theme.setGlass("quick", !on) }
                         Toggle { id: lucentPanels; width: 181; text: "panels"; on: Theme.isGlass("panels"); onFlip: Theme.setGlass("panels", !on) }
                         Toggle { id: lucentIsland; width: 181; text: "island"; on: Theme.isGlass("island"); onFlip: Theme.setGlass("island", !on) }
+                        Toggle { id: lucentChip; width: 181; text: "desk pill"; on: Theme.isGlass("chip"); onFlip: Theme.setGlass("chip", !on) }
                     }
 
                     // настоящий blur: компоновщик размывает кадр под панелями; выкл — запечённые обои (Lucent как был)
