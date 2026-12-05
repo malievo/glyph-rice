@@ -46,7 +46,7 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        color: "#000000"
+        color: Theme.bg
         // real blur: затемнение на весь экран дало бы непрозрачные пиксели и компоновщик блюрил бы всё; в baked — как в Lucent
         opacity: Theme.isGlass("panels") ? (Theme.state.realGlass ? 0 : 0.25 * root.t) : 0.35 * root.t
         MouseArea { anchors.fill: parent; onClicked: root.close() }
@@ -73,7 +73,7 @@ PanelWindow {
             height: col.height + 52
             opacity: root.t
             radius: Theme.corner(36)
-            color: calGlass.ready ? "transparent" : Theme.surf("panels")
+            color: calGlass.ready ? "transparent" : Theme.surf("panels", false)
             border { width: calGlass.ready ? 0 : 1; color: Theme.rim("panels") }
             Glass {
                 wall: calGlass

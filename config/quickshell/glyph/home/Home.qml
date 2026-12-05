@@ -250,16 +250,18 @@ PanelWindow {
                     Text {
                         width: parent.width
                         topPadding: 10
+                        maximumLineCount: 1
                         elide: Text.ElideRight
-                        text: root.player?.trackTitle || "Nothing on"
+                        text: Media.title || "Nothing on"
                         textFormat: Text.PlainText
                         font { family: Theme.ui; pixelSize: 26; weight: Font.DemiBold }
                         color: Theme.fg
                     }
                     Text {
                         width: parent.width
+                        maximumLineCount: 1
                         elide: Text.ElideRight
-                        text: root.player?.trackArtist ?? ""
+                        text: Media.artist
                         textFormat: Text.PlainText
                         font { family: Theme.ui; pixelSize: 15 }
                         color: Theme.grey
@@ -389,7 +391,7 @@ PanelWindow {
         width: span * 220 + (span - 1) * 20
         height: 220
         radius: round ? 110 : Theme.corner(40)
-        color: glassWall.ready ? "transparent" : Theme.surf("widgets")
+        color: glassWall.ready ? "transparent" : Theme.surf("widgets", false)
         border { width: glassWall.ready ? 0 : 1; color: Theme.rim("widgets") }
         Glass {
             wall: glassWall
@@ -411,7 +413,7 @@ PanelWindow {
         width: 220
         height: 220
         radius: 110
-        color: glassWall.ready ? "transparent" : Theme.surf("widgets")
+        color: glassWall.ready ? "transparent" : Theme.surf("widgets", false)
         border { width: glassWall.ready ? 0 : 1; color: Theme.rim("widgets") }
         Glass {
             wall: glassWall

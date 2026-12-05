@@ -74,7 +74,7 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        color: "#000000"
+        color: Theme.bg
         // real blur: затемнение на весь экран дало бы непрозрачные пиксели и компоновщик блюрил бы всё; в baked — как в Lucent
         opacity: Theme.isGlass("quick") ? (Theme.state.realGlass ? 0 : 0.25 * root.t) : 0.35 * root.t
         MouseArea { anchors.fill: parent; onClicked: root.close() }
@@ -106,7 +106,7 @@ PanelWindow {
                 height: col.height + 44
                 opacity: root.t
                 radius: Theme.corner(36)
-                color: quickGlass.ready ? "transparent" : Theme.surf("quick")
+                color: quickGlass.ready ? "transparent" : Theme.surf("quick", false)
                 border { width: quickGlass.ready ? 0 : 1; color: Theme.rim("quick") }
                 Glass {
                     wall: quickGlass
@@ -351,8 +351,8 @@ PanelWindow {
                         Art { id: mart; x: 12; anchors.verticalCenter: parent.verticalCenter; width: 62; height: 62; step: 4; url: Media.player?.trackArtUrl ?? "" }
                         Column {
                             anchors { left: mart.right; leftMargin: 16; right: mctl.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                            Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: Media.player?.trackTitle || "Nothing on"; font { family: Theme.ui; pixelSize: 16; weight: Font.DemiBold } color: Theme.fg }
-                            Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: Media.player?.trackArtist ?? ""; font { family: Theme.ui; pixelSize: 13 } color: Theme.grey }
+                            Text { textFormat: Text.PlainText; width: parent.width; maximumLineCount: 1; elide: Text.ElideRight; text: Media.title || "Nothing on"; font { family: Theme.ui; pixelSize: 16; weight: Font.DemiBold } color: Theme.fg }
+                            Text { textFormat: Text.PlainText; width: parent.width; maximumLineCount: 1; elide: Text.ElideRight; text: Media.artist; font { family: Theme.ui; pixelSize: 13 } color: Theme.grey }
                         }
                         Controls { id: mctl; anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter } size: 20; play: 44 }
                     }

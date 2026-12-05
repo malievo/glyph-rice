@@ -322,7 +322,7 @@ PanelWindow {
             width: root.vert ? Theme.barThick : parent.width - 2 * Theme.barGap
             height: root.vert ? parent.height - 2 * Theme.barGap : Theme.barThick
             radius: Theme.corner(Theme.barThick / 2)
-            color: barGlass.ready ? "transparent" : Theme.surf("bar")
+            color: barGlass.ready ? "transparent" : Theme.surf("bar", false)
             border { width: barGlass.ready ? 0 : 1; color: Theme.rim("bar") }
             Glass { wall: barGlass; part: "bar"; rad: pill.radius; rx: pill.x; ry: pill.y; sw: root.screenW; sh: root.screenH }
 
@@ -868,7 +868,7 @@ PanelWindow {
                 width: 440
                 height: body.height + 52
                 radius: Theme.corner(36)
-                color: popGlass.ready ? "transparent" : Theme.surf("bar")
+                color: popGlass.ready ? "transparent" : Theme.surf("bar", false)
                 border { width: popGlass.ready ? 0 : 1; color: Theme.rim("bar") }
                 Glass {
                     wall: popGlass

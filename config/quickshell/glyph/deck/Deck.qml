@@ -123,7 +123,7 @@ Scope {
                     height: root.h + 52
                     opacity: win.t // не visible: у скрытого Row ширина 0, а по ней меряется окно
                     radius: Theme.corner(40)
-                    color: deckGlass.ready ? "transparent" : Theme.surf("deck")
+                    color: deckGlass.ready ? "transparent" : Theme.surf("deck", false)
                     border { width: deckGlass.ready ? 0 : 1; color: Theme.rim("deck") }
                     Glass {
                         wall: deckGlass
@@ -354,12 +354,12 @@ Scope {
                                 wrapMode: Text.Wrap
                                 maximumLineCount: 2
                                 elide: Text.ElideRight
-                                text: Media.player?.trackTitle || "Nothing on"
+                                text: Media.title || "Nothing on"
                                 textFormat: Text.PlainText
                                 font { family: Theme.ui; pixelSize: 17; weight: Font.DemiBold }
                                 color: Theme.fg
                             }
-                            Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: Media.player?.trackArtist ?? ""; font { family: Theme.ui; pixelSize: 13 } color: Theme.grey }
+                            Text { textFormat: Text.PlainText; width: parent.width; maximumLineCount: 1; elide: Text.ElideRight; text: Media.artist; font { family: Theme.ui; pixelSize: 13 } color: Theme.grey }
                         }
                     }
                     Item { width: 1; height: 16 }
