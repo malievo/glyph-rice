@@ -163,14 +163,17 @@ Singleton {
         if (on) for (const k of glassParts) g[k] = true;
         st.glass = g;
     }
-    function glassFillAlpha(alpha, frosted) {
+    function glassFillAlpha(alpha, frosted, part) {
         const v = alpha === undefined ? st.glassAlpha : alpha;
         const f = frosted === undefined ? (Rules.blurOn && !!wall) : frosted;
         const t = Math.max(15, Math.min(85, v)) / 100;
         // В светлой теме белая вуаль из-за sRGB-гаммы глушит обои сильнее чёрной — держим её легче
         const a = light ? Math.max(0.10, (1 - t) * 0.65) : Math.max(0.14, 1 - t);
+        // авто-контраст: яркость ОКНА под панелью (сэмплер исключает все layer-поверхности,
+        // поэтому тинт панели не влияет на замер — петли обратной связи нет)
+        const boost = st.realGlass ? Math.max(0, Math.min(0.40, root["boost_" + (part || "")] || 0)) : 0;
         // без blur или без обоев чуть плотнее, чтобы текст читался поверх пёстрых окон
-        return f ? a : Math.min(0.88, a + 0.24);
+        return f ? Math.min(0.94, a + boost) : Math.min(0.95, Math.min(0.88, a + 0.24) + boost * 0.7);
     }
     function glassTileAlpha(alpha, frosted) {
         const v = alpha === undefined ? st.glassAlpha : alpha;
@@ -179,7 +182,7 @@ Singleton {
         const a = light ? Math.max(0.14, (0.82 - t * 0.65) * 0.68) : Math.max(0.22, 0.82 - t * 0.65);
         return f ? a : Math.min(0.92, a + 0.18);
     }
-    function surf(part, frosted) { return isGlass(part) ? fade(s1, glassFillAlpha(undefined, frosted)) : s1; }
+    function surf(part, frosted) { return isGlass(part) ? fade(s1, glassFillAlpha(undefined, frosted, part)) : s1; }
     function tile(part, frosted) { return isGlass(part) ? fade(s2, glassTileAlpha(undefined, frosted)) : s2; }
     function rim(part) { return isGlass(part) ? fade(fg, light ? 0.14 : 0.16) : s2; }
     // радиус угла панели, плитки, пилюли — по настройке corners (prefs → WINDOWS → panels): 0 прямые, 100 как задумано
@@ -297,6 +300,33 @@ Singleton {
 
     // kitty подключает этот файл после своих цветов (include в kitty.conf); demonshot пишет туда же свою палитру
     FileView { id: kitty; path: Quickshell.env("HOME") + "/.config/demonshot/kitty.conf"; printErrors: false }
+
+    // авто-контраст по элементам: сэмплер меряет яркость ОКОН под каждой панелью (исключая
+    // layer-поверхности, чтобы тинт не влиял на замер) и пишет boost на часть. Glass.qml
+    // анимирует tint через Behavior — переход плавный, без мигания и без замкнутой петли.
+    property real boost_bar: 0
+    property real boost_quick: 0
+    property real boost_panels: 0
+    property real boost_deck: 0
+    FileView {
+        id: boostFile
+        path: root.riceState + "/glass-boost.json"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: try {
+            const b = JSON.parse(text());
+            root.boost_bar = b.bar || 0;
+            root.boost_quick = b.quick || 0;
+            root.boost_panels = b.panels || 0;
+            root.boost_deck = b.deck || 0;
+        } catch (e) {}
+    }
+    Process {
+        id: glassSampler
+        running: st.realGlass
+        command: ["sh", Quickshell.env("HOME") + "/.config/quickshell/glyph/services/glass-sampler.sh"]
+    }
 
     // real-glass: гипр-правила blur живут в state-файле (rules.lua подключает его при reload).
     // Запись и reload — ОДНИМ sh-процессом: setText асинхронный, и при быстрых кликах reload успевал
