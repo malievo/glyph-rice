@@ -305,6 +305,7 @@ Singleton {
     // layer-поверхности, чтобы тинт не влиял на замер) и пишет boost на часть. Glass.qml
     // анимирует tint через Behavior — переход плавный, без мигания и без замкнутой петли.
     property real boost_bar: 0
+    property real boost_chip: 0
     property real boost_quick: 0
     property real boost_panels: 0
     property real boost_deck: 0
@@ -317,6 +318,7 @@ Singleton {
         onLoaded: try {
             const b = JSON.parse(text());
             root.boost_bar = b.bar || 0;
+            root.boost_chip = b.chip || 0;
             root.boost_quick = b.quick || 0;
             root.boost_panels = b.panels || 0;
             root.boost_deck = b.deck || 0;

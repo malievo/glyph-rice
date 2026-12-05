@@ -101,6 +101,8 @@ boost = {}
 for part, f in foot.items():
     best = max((cache[w] for w in relevant if w in cache and overlap(f, w)), default=0)
     boost[part] = round(max(0.0, min(0.40, (best - 100) / 100 * 0.40)), 3)
+# чип столов живёт в зоне бара — та же яркость подложки
+boost["chip"] = boost.get("bar", 0)
 print(json.dumps(boost))
 PY
 	[ -s "$OUT.tmp" ] && mv "$OUT.tmp" "$OUT"
