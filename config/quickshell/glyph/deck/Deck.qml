@@ -77,9 +77,9 @@ Scope {
                 function tween(onAnim) {
                     tAnim.stop();
                     tAnim.to = onAnim ? 1 : 0;
-                    tAnim.duration = onAnim ? Theme.t : 160;
+                    tAnim.duration = onAnim ? Theme.tPanel : 160;
                     tAnim.easing.type = onAnim ? Easing.BezierSpline : Easing.InCubic;
-                    if (onAnim) tAnim.easing.bezierCurve = Theme.glide;
+                    if (onAnim) tAnim.easing.bezierCurve = Theme.glidePanel;
                     tAnim.start();
                 }
                 onOpenChanged: tween(open)
