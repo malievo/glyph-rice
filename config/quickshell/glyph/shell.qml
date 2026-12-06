@@ -8,6 +8,7 @@ import "buds"
 import "cal"
 import "charms"
 import "clip"
+import "components"
 import "deck"
 import "glyph"
 import "home"
@@ -48,6 +49,13 @@ ShellRoot {
     Happ { id: happ }
     Walls { id: walls }
     Overview { id: overview }
+
+    // затемнение под панелями-карточками (апстримный скрим 0.42 без blur всего стола — см. components/Dim.qml)
+    Dim {
+        id: dim
+        wanted: Theme.state.realGlass && Theme.isGlass("panels")
+            && (launcher.shown || charms.shown || clip.shown || note.shown || happ.shown)
+    }
 
     // панель, открытая кликом из бара, держит бар на экране; клавиатурные (Super+A/P/Space) — нет.
     // Флаг снимается, когда все панели закрылись
