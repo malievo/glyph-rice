@@ -71,10 +71,6 @@ Singleton {
     readonly property var glide: [0.25, 1, 0.5, 1, 1, 1]
     readonly property int t: 350
 
-    // панели: моторика Omarchy — 220 мс вход, easeOutQuint (быстрый прилёт, мягкая посадка)
-    readonly property var glidePanel: [0.23, 1, 0.32, 1]
-    readonly property int tPanel: 220
-
     // обои рисуются из копии под экран (её делает пикер, magick): оригинал бывает png на 40 МБ, грузился бы секунды.
     // ponytail: копии нет (кэш стёрли, путь вписан руками) — пусто, сетка и шар, пока не открыть пикер
     readonly property string wallCache: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/glyph/walls"

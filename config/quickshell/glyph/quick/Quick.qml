@@ -44,9 +44,9 @@ PanelWindow {
     function tween(onAnim) {
         tAnim.stop();
         tAnim.to = onAnim ? 1 : 0;
-        tAnim.duration = onAnim ? Theme.tPanel : 160;
+        tAnim.duration = onAnim ? Theme.t : 160;
         tAnim.easing.type = onAnim ? Easing.BezierSpline : Easing.InCubic;
-        if (onAnim) tAnim.easing.bezierCurve = Theme.glidePanel;
+        if (onAnim) tAnim.easing.bezierCurve = Theme.glide;
         tAnim.start();
         outT.stop();
         if (onAnim) root.outX = 0;
