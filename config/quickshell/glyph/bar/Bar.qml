@@ -86,8 +86,10 @@ PanelWindow {
     onActiveChanged: { if (!root.shown) deskFlash(); else maybeDeskFlash(); }
     function deskFlash() {
         if (!root.deskArmed || Hyprland.focusedMonitor?.name !== root.screen?.name) return;
-        // бар принудительно выдвинут (win-меню, hover, питание) — точки и так на экране, чип не нужен
-        if (Sys.deckKeyed || root.peeking || Sys.barMenu || root.powOpen) return;
+        // бар принудительно выдвинут (win-меню, hover, питание) — точки и так на экране, чип не нужен.
+        // hovered — отдельно от peeking: в гонке «видимый → скрытый» peeking ещё не выставлен (его ставит
+        // onWantedChanged позже), а курсор уже держит бар — чип поверх живой пилюли не нужен
+        if (Sys.deckKeyed || root.peeking || root.hovered || Sys.barMenu || root.powOpen) return;
         root.deskOn = 1;
         deskT.restart();
     }
@@ -113,8 +115,9 @@ PanelWindow {
             root.specialWs = (p[0] ?? "").replace(/^special:/, "").trim();
         }
     }
-    // чип при скрытом баре: спец-стол — постоянный, обычный — по таймеру вспышки
-    property real wsChip: (root.isSpecial && !root.shown) ? 1 : root.deskOn
+    // чип при скрытом баре: спец-стол — постоянный, обычный — по таймеру вспышки;
+    // поверх видимой пилюли не рисуется никогда (страховка от гонок IPC)
+    property real wsChip: root.shown ? 0 : (root.isSpecial ? 1 : root.deskOn)
     // появляется мгновенно в момент ухода бара (фейд 150 съедал ощущение «в этот же момент»), гаснет плавно
     Behavior on wsChip { NumberAnimation { duration: root.wsChip ? 0 : (root.shown ? 0 : 250); easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
 
