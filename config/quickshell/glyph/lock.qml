@@ -44,8 +44,10 @@ ShellRoot {
     Timer { id: unlockT; interval: 470; onTriggered: lock.locked = false }
 
     property string layout: "en"
-    property string mainKbdName: ""
     function abbr(name) { return name.slice(0, 2).toLowerCase(); }
+    function virtDev(name) {
+        return name.startsWith("gswitch") || name.startsWith("ydotoold") || name.startsWith("libvirtualhid") || name.startsWith("agent-");
+    }
     Process {
         running: true
         command: ["hyprctl", "devices", "-j"]
@@ -55,8 +57,10 @@ ShellRoot {
                 try { keys = JSON.parse(text).keyboards; } catch (e) { return; }
                 const main = keys?.find(k => k.main) ?? keys?.[0];
                 if (!main) return;
-                shell.mainKbdName = main.name ?? "";
-                if (main.active_keymap) shell.layout = shell.abbr(main.active_keymap);
+                const pick = virtDev(main.name ?? "")
+                    ? (keys.find(k => k.name === "kanata") ?? keys.find(k => !virtDev(k.name ?? "")) ?? main)
+                    : main;
+                if (pick.active_keymap) shell.layout = abbr(pick.active_keymap);
             }
         }
     }
@@ -66,7 +70,8 @@ ShellRoot {
             if (e.name !== "activelayout") return;
             const comma = e.data.indexOf(",");
             const dev = comma >= 0 ? e.data.slice(0, comma) : "";
-            if (!shell.mainKbdName || dev === shell.mainKbdName) shell.layout = shell.abbr(e.data.slice(comma + 1));
+            if (virtDev(dev)) return;
+            shell.layout = abbr(e.data.slice(comma + 1));
         }
     }
 

@@ -69,8 +69,12 @@ Singleton {
 
     // ---- раскладка: старт — main-клавиатура из hyprctl, дальше событие activelayout ----
     property string kbd: ""
-    property string mainKbdName: ""
     property var keyboardLayouts: []
+    // виртуальные инжекторы (gswitch, ydotoold, тестовые uinput) шлют клавиши-корректоры и уводят
+    // main-флаг Hyprland на себя: ни в событиях раскладки, ни при стартовом чтении им не верим
+    function virtDev(name) {
+        return name.startsWith("gswitch") || name.startsWith("ydotoold") || name.startsWith("libvirtualhid") || name.startsWith("agent-");
+    }
     property var capsLock: null
     property var numLock: null
     property var kbdLocks: ({})
@@ -90,8 +94,14 @@ Singleton {
                 const variants = main?.variant?.split(",") ?? [];
                 root.keyboardLayouts = layouts.map((layout, i) => variants[i] ? `${layout} (${variants[i]})` : layout).filter(Boolean);
                 if (!main) return;
-                root.mainKbdName = main.name ?? "";
-                if (!root.kbd) root.kbd = main.active_keymap ?? "";
+                if (!root.kbd) {
+                    // main мог остаться за инжектором: тогда раскладку берём с канаты (через неё
+                    // приходят все физические клавиши), а нет канаты — с первой физической клавиатуры
+                    const pick = root.virtDev(main.name ?? "")
+                        ? (keys.find(k => k.name === "kanata") ?? keys.find(k => !root.virtDev(k.name ?? "")) ?? main)
+                        : main;
+                    root.kbd = pick?.active_keymap ?? "";
+                }
                 const prev = root.kbdLocks;
                 const next = {};
                 let capsEvent = null;
@@ -121,7 +131,8 @@ Singleton {
             if (e.name !== "activelayout") return;
             const comma = e.data.indexOf(",");
             const dev = comma >= 0 ? e.data.slice(0, comma) : "";
-            if (!root.mainKbdName || dev === root.mainKbdName) root.kbd = e.data.slice(comma + 1);
+            if (root.virtDev(dev)) return;
+            root.kbd = e.data.slice(comma + 1);
         }
     }
     readonly property string layout: kbd.slice(0, 2).toLowerCase() // "English (US)" → en
