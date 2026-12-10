@@ -11,11 +11,12 @@ import qs.components
 PanelWindow {
     id: root
 
-    property bool open: false
-    function toggle() { open = !open; }
-    function close() { open = false; }
+    property bool shown: false
+    function open() { shown = true; }
+    function toggle() { shown ? close() : open(); }
+    function close() { shown = false; }
     property int shift: 0 // месяцев от текущего
-    onOpenChanged: { if (open) shift = 0; tween(root.open); }
+    onShownChanged: { if (root.shown) root.shift = 0; root.tween(root.shown); }
 
     property real t: 0
     // вход — прежний glide (350 мс); выход — 160 мс OutCubic с разгоном к концу: хвост glide «замирал»,
@@ -30,18 +31,21 @@ PanelWindow {
     }
     NumberAnimation { id: tAnim; target: root; property: "t" }
 
-
     visible: t > 0.01 // окно снимаем в самом конце анимации: blur живёт до нуля (ignore_alpha 0.001) — силуэтов нет и фейд не обрывается
+    onVisibleChanged: if (visible) panel.forceActiveFocus()
     anchors { left: true; right: true; top: true; bottom: true }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.namespace: "glyph-cal"
 
-    SystemClock { id: clock; precision: SystemClock.Hours }
+    SystemClock { id: clock; enabled: root.visible; precision: SystemClock.Hours }
     readonly property var en: Qt.locale("en_US")
-    readonly property var month: new Date(clock.date.getFullYear(), clock.date.getMonth() + shift, 1)
+    readonly property int todayY: clock.date.getFullYear()
+    readonly property int todayM: clock.date.getMonth()
+    readonly property int todayD: clock.date.getDate()
+    readonly property var month: new Date(todayY, todayM + shift, 1)
     readonly property int lead: (month.getDay() + 6) % 7 // дней прошлого месяца до понедельника
 
     Rectangle {
@@ -67,7 +71,8 @@ PanelWindow {
             // внутренний край пилюли (зазор + толщина) и ещё зазор, выезжает от бара; поперёк — по центру, где часы
             readonly property real off: Theme.barSpan + Theme.barGap - 24 * (1 - root.t)
             readonly property bool onTop: Theme.state.barAt === "top"
-            x: onTop ? (parent.width - width) / 2 : off
+            readonly property bool onRight: Theme.state.barAt === "right"
+            x: onTop ? (parent.width - width) / 2 : onRight ? parent.width - width - off : off
             y: onTop ? off : (parent.height - height) / 2
             width: 440
             height: col.height + 52
@@ -148,7 +153,7 @@ PanelWindow {
                             required property int index
                             readonly property var d: new Date(root.month.getFullYear(), root.month.getMonth(), index - root.lead + 1)
                             readonly property bool own: d.getMonth() === root.month.getMonth()
-                            readonly property bool today: d.toDateString() === clock.date.toDateString()
+                            readonly property bool today: d.getFullYear() === root.todayY && d.getMonth() === root.todayM && d.getDate() === root.todayD
                             width: col.width / 7
                             height: 46
                             Rectangle { anchors.centerIn: parent; visible: day.today; width: 38; height: 38; radius: 19; color: Theme.fg }

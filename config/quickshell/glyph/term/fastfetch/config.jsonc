@@ -2,6 +2,9 @@
 // меняет 0↔15 и 7↔8, и белое на белом не теряется. ~/.config/fastfetch ссылается сюда, пока жив glyph (rice)
 {
     "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "general": {
+        "detectVersion": false
+    },
     "logo": {
         "type": "file",
         "source": "~/.config/fastfetch/logo.txt",
@@ -21,9 +24,9 @@
         { "type": "os", "key": "OS      " },
         { "type": "kernel", "key": "KERNEL  ", "format": "{release}" },
         { "type": "wm", "key": "WM      ", "format": "{pretty-name}" },
-        { "type": "command", "key": "SHELL   ", "text": "echo quickshell · glyph" },
+        { "type": "custom", "key": "SHELL   ", "format": "quickshell · glyph" },
         { "type": "terminal", "key": "TERM    ", "format": "{pretty-name}" },
-        { "type": "terminalfont", "key": "FONT    " },
+        { "type": "custom", "key": "FONT    ", "format": "Space Mono" },
         { "type": "uptime", "key": "UPTIME  " },
         { "type": "command", "key": "OS LIFE ", "text": "d=$(( ( $(date +%s) - $(stat -c %W /) ) / 86400 )); echo \"$d days (с $(stat -c %w / | cut -d' ' -f1))\"" },
         { "type": "command", "key": "ON LINUX", "text": "d=$(( ( $(date +%s) - $(date -d '2026-10-02' +%s) ) / 86400 )); echo \" $d days (с 02.10.2026)\"" },
