@@ -282,7 +282,6 @@ PanelWindow {
                             sourceComponent: Rec { width: parent ? parent.width : 426; visible: true; onTouched: root.pin(); onStart: { root.close(); Sys.toggleRec(); } }
                         }
                     }
-                    }
 
                     Slider { icon: "\u{F00E0}"; visible: Sys.hasBri; value: Sys.bri; onMoved: v => Sys.setBri(v) }
                     Slider { icon: Sys.muted ? "\u{F075F}" : "\u{F057E}"; value: Sys.muted ? 0 : Sys.vol; onMoved: v => Sys.setVol(v) }

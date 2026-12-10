@@ -236,6 +236,7 @@ ShellRoot {
         property string pending: ""
         readonly property var item: loader.item
         readonly property bool visible: !!loader.item?.visible
+        readonly property bool shown: visible
 
         function cancelUnload() { unloadT.stop(); }
         function open() {
