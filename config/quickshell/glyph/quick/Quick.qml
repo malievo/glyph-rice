@@ -376,7 +376,9 @@ PanelWindow {
                         id: notes
                         width: parent.width
                         height: Math.max(0, Math.min(shown, stage.height - 28 - 44 - y))
-                        visible: shown > 0
+                        // видимость и по контенту, и по наличию уведомлений: иначе список, чья высота/видимость
+                        // завязаны на собственный contentHeight, не создаёт делегаты и остаётся нулевым навсегда
+                        visible: shown > 0 || Notes.list.length > 0
                         // плавно — по контенту (clear all, dismiss); потолок сразу: Picker или плеер выше не выталкивают шапку за экран
                         property real shown: contentHeight
                         Behavior on shown { enabled: Rules.moving; NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
