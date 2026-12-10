@@ -21,7 +21,7 @@ return {
 
     -- Apps
     terminal                   = "kitty", -- не -1: общий процесс, сломав GL после сна (AMD и Intel), белил все новые окна до перезагрузки (#12); цена — ~230 мс вместо ~20
-    browser                    = "firefox",
+    browser                    = "brave",
     fileExplorer               = "thunar",
     audioSettings              = "pavucontrol",
     -- программы спец-воркспейсов (запускаются, если там пусто) и редактор. Бинды читают их при нажатии,
@@ -43,8 +43,8 @@ return {
     -- Blur
     blurEnabled                = true,
     blurSpecialWs              = false,
-    blurPopups                 = true,
-    blurInputMethods           = true,
+    blurPopups                 = false,
+    blurInputMethods           = false,
     blurSize                   = 8,
     blurPasses                 = 2,
     blurXray                   = false,
@@ -75,7 +75,7 @@ return {
     volumeStep                 = 5,
     volumeMax                  = 100,
     cursorTheme                = "Bibata-Modern-Classic",
-    cursorSize                 = 23,
+    cursorSize                 = 24,
     sleepGestureCmd            = "systemctl suspend-then-hibernate || systemctl suspend", -- нет гибернации — обычный сон
 
     ------------------
