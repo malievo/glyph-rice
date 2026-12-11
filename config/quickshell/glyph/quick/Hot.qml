@@ -4,7 +4,8 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs
 
-// горячий край: курсор задержался у правого края — быстрые настройки выезжают (Quick.peek).
+// горячий край: курсор задержался на полоске 2 px у нижнего правого края (10% ширины) — быстрые
+// настройки выезжают (Quick.peek). Личная геометрия: снизу, а не вертикальная кромка апстрима.
 // LazyLoader: когда quickHover выключен, окно Quick уже открыто или на экране полноэкранное приложение — PanelWindow и его QSGRenderThread не создаются
 Scope {
     id: root
@@ -21,8 +22,8 @@ Scope {
         component: PanelWindow {
             screen: root.screen
             anchors { right: true; bottom: true }
-            implicitWidth: 2
-            implicitHeight: Math.round((root.screen?.height ?? 1080) * 0.8)
+            implicitWidth: Math.round((root.screen?.width ?? 1920) * 0.1)
+            implicitHeight: 2
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
             WlrLayershell.layer: WlrLayer.Top
