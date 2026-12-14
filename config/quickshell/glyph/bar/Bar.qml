@@ -71,7 +71,7 @@ PanelWindow {
     // IPC (active/hasFullscreen) отстаёт на ~0.4 с, бар за это время уже уезжает, а wanted падает поздно
     function deskHides(wsId) {
         if (!root.auto) return false;
-        const wsWins = Hyprland.toplevels.values.filter(t => t.workspace?.id === wsId);
+        const wsWins = Hyprland.toplevels.values.filter(t => t.workspace?.id === wsId && root.isKnown(t) && !root.isPopup(t));
         if (root.mode === "hidden" || !Sys.smartOK) return wsWins.length > 0;
         const tl = wsWins.filter(t => !(t.lastIpcObject?.floating ?? false));
         if (tl.length !== 1) return tl.length > 1;
@@ -126,10 +126,19 @@ PanelWindow {
     // Пока бар виден по режиму — он держит место под собой; исключение — вертикальный auto-бар с одним
     // центрированным окном: бокового поля хватает, окно остаётся по центру. Скрыт — окна растягиваются;
     // выезд по наведению и с deck ложится поверх, без рефлоу ----
+    // у нового toplevel lastIpcObject сначала пустой (floating неизвестен) — до IPC-обновления это не окно
+    function isKnown(t) {
+        return typeof t?.lastIpcObject?.floating === "boolean";
+    }
+    // плавающие XWayland-меню/тултипы (без заголовка) — не окна стола: не иконка и не повод бару переезжать
+    function isPopup(t) {
+        const ipc = t?.lastIpcObject ?? {};
+        return (ipc.floating ?? false) && !ipc.title && !ipc.initialTitle;
+    }
     readonly property string mode: Theme.state.barMode
     readonly property bool auto: mode !== "always"
     readonly property bool full: mon?.activeWorkspace?.hasFullscreen ?? false
-    readonly property var wins: Hyprland.toplevels.values.filter(t => t.workspace?.id === root.active)
+    readonly property var wins: Hyprland.toplevels.values.filter(t => t.workspace?.id === root.active && root.isKnown(t) && !root.isPopup(t))
     // у только что открытых окон lastIpcObject (class) приходит не сразу — перезапрашиваем,
     // иначе иконки на столах не видят новых окон (как WorkspaceStrip в Nought)
     Timer { id: wsRefresh; interval: 80; triggeredOnStart: true; onTriggered: Hyprland.refreshToplevels() }
@@ -275,7 +284,7 @@ PanelWindow {
     function wsWins(n) {
         const out = [];
         for (const t of Hyprland.toplevels.values) {
-            if ((t.workspace?.id ?? -1) !== n) continue;
+            if ((t.workspace?.id ?? -1) !== n || !root.isKnown(t) || root.isPopup(t)) continue;
             const ipc = t.lastIpcObject ?? {};
             // у части окон lastIpcObject пустой — показываем хотя бы общую иконку
             out.push({ cls: ipc.class || ipc.initialClass || "application-x-executable", fh: ipc.focusHistoryID ?? 999 });
