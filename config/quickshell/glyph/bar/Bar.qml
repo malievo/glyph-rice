@@ -167,7 +167,6 @@ PanelWindow {
     readonly property bool wide: root.tiles.length === 1
         && (root.normal[root.tiles[0].address] ?? root.geo[root.tiles[0].address] ?? root.tiles[0].lastIpcObject?.size?.[0] ?? 0)
             >= 0.9 * (screen?.width ?? 1920) * (screen?.devicePixelRatio ?? 1)
-    readonly property bool floatingWin: root.wins.some(t => t.lastIpcObject?.floating ?? false)
     // одно окно ленты стоит по центру и оставляет поля по бокам; если полоса уже бара, место можно не держать
     readonly property bool sideFree: {
         if (!root.vert) return false;
@@ -177,9 +176,9 @@ PanelWindow {
         if (w <= 0) return false;
         return (root.screen.width - w / (root.screen.devicePixelRatio || 1)) / 2 >= root.width;
     }
-    // спец-стол — оверлей над основным: резерв не должен переключаться при его открытии,
-    // иначе work area меняется и окно основного стола дёргается
-    readonly property bool keepSpace: !root.auto || !root.vert || root.floatingWin || !root.sideFree
+    // резерв не зависит от плавающих окон и попапов (меню Steam, диалоги): иначе work area
+    // меняется на каждом ховере, и центрированное окно ленты сужается и съезжает
+    readonly property bool keepSpace: !root.auto || !root.vert || !root.sideFree
     readonly property bool deskWanted: !root.auto || (root.mode === "hidden" || !Sys.smartOK ? root.wins.length === 0
         : !root.full && !root.wide && root.tiles.length <= 1)
     // спец-стол живёт поверх основного: бар решает по его окнам, а не по столу под ним
